@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cinzel:wght@600;700;800&family=Cormorant+SC:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261125185638">
+<link rel="stylesheet" href="style.css?v=20261128144942">
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -132,15 +132,13 @@
 </div></section>
 
 <section id="map" class="alt"><div class="wrap">
-  <div class="kicker">Мир 1 · Ванильный</div><h2>Карта мира</h2>
-  <p class="sub">Монолит в центре, границы мира по неделям и державы лора. Двигай карту мышью или двумя пальцами, приближай колёсиком, щипком или кнопками. На телефоне удобнее открыть её на весь экран кнопкой ⛶.</p>
+  <span id="earth" class="anchor"></span>
+  <div class="kicker">Два мира</div><h2>Карта мира</h2>
+  <div class="wswitch" id="wSwitch" role="tablist"></div>
+  <p class="sub" id="wSub1">Монолит в центре, границы мира по неделям и державы лора. Двигай карту мышью или двумя пальцами, приближай колёсиком, щипком или кнопками. На телефоне удобнее открыть её на весь экран кнопкой ⛶.</p>
+  <p class="sub" id="wSub2" hidden>Второй мир сервера построен по настоящей Земле. Здесь державы стоят там, где были их прообразы: Рим, Карфаген, Афины, Галлия, Британия, Германия, Скандинавия, Дакия, Великая степь и Крым. Нажми на державу, чтобы увидеть, кем она была в истории.</p>
   <div class="pxmap" id="pxmap"></div>
-</div></section>
-
-<section id="earth"><div class="wrap">
-  <div class="kicker">Мир 2 · Реальная Земля</div><h2>Карта Земли</h2>
-  <p class="sub">На сервере два мира. Первый ванильный (карта выше), второй построен по настоящей Земле. Здесь державы стоят там, где были их прообразы: Рим, Карфаген, Афины, Галлия, Британия, Германия, Скандинавия, Дакия, Великая степь и Крым. Нажми на державу, чтобы увидеть, кем она была в истории.</p>
-  <div class="pxmap" id="pxearth"></div>
+  <div class="pxmap" id="pxearth" hidden></div>
 </div></section>
 
 <section id="nether" class="nether"><div class="wrap">
@@ -210,6 +208,6 @@
   <div class="fline">PaxVanila · фанатский сервер, не связан с Mojang и Microsoft. Есть и <a href="#app" id="appLink">приложение</a>. <a href="privacy.html">Конфиденциальность</a>. <a data-boosty href="#" target="_blank" rel="noopener">Поддержать на Boosty</a>.</div>
 </div></footer>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=20261125185638"></script>
+<script src="app.js?v=20261128144942"></script>
 </body>
 </html>

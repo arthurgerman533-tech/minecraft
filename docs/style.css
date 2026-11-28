@@ -869,3 +869,18 @@ footer .fline{max-width:720px}
 .jfaq details p{margin:.6em 0 0;color:var(--muted)}
 @media (max-width:600px){.jstep{gap:12px}.jstep .jn{width:36px;height:36px;font-size:1.05rem}.jstep .card .em,.jstep h3 .em{display:none}.jstep .cta .btn{flex:1 1 100%;justify-content:center}}
 .joinpage #jLocal{display:block}
+/* ---- подписи держав (как в HOI4) и переключатель «Мир 1 / Мир 2» ---- */
+.msvg .g-labels{pointer-events:none}
+.msvg .pl text{font-family:var(--serif);font-weight:800;text-transform:uppercase;fill:color-mix(in srgb,var(--c) 58%,var(--ink));stroke-width:calc(var(--k)*2.5px);stroke-opacity:.8;opacity:.95}
+.msvg .plb{font-size:clamp(calc(var(--k)*12px),var(--b),calc(var(--k)*34px));letter-spacing:.14em;dominant-baseline:auto}
+.msvg .pls{font-size:clamp(calc(var(--k)*9px),var(--b),calc(var(--k)*14px));letter-spacing:.08em;font-weight:700;dominant-baseline:hanging;opacity:.8}
+.msvg .g-labels.lsm .pls{display:none}
+.msvg .plb.side{dominant-baseline:central}
+.anchor{display:block;position:relative;top:-80px;visibility:hidden}
+.wswitch{display:inline-flex;gap:4px;padding:4px;margin:4px 0 14px;border:1px solid var(--line2);border-radius:999px;background:var(--card);max-width:100%}
+.wswitch button{border:0;background:none;color:var(--muted);border-radius:999px;padding:8px 16px;font:700 .92rem Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.wswitch button:hover{color:var(--ink)}
+.wswitch button.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--ongold)}
+.pxmap[hidden],.sub[hidden]{display:none}
+.minfo .wgo{margin-left:6px}
+@media (max-width:520px){.wswitch{display:flex;border-radius:14px}.wswitch button{flex:1;padding:8px 6px;font-size:.82rem;white-space:normal;line-height:1.2;border-radius:10px}}

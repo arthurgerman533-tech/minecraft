@@ -123,7 +123,7 @@ def load_map(lang):
     with open(os.path.join(ROOT, "content", "map.json"), encoding="utf-8") as f:
         M = json.load(f)
     loc = lambda v: v.get(lang) or v.get("ru", "") if isinstance(v, dict) else v
-    out = {k: [{kk: loc(vv) if kk in ("name", "text") else vv for kk, vv in it.items()} for it in M[k]]
+    out = {k: [{kk: loc(vv) if kk in ("name", "text", "full") else vv for kk, vv in it.items()} for it in M[k]]
            for k in ("places", "powers", "ancient")}
     out["lore"] = [{kk: loc(vv) if kk in ("name", "text") else vv for kk, vv in it.items()} for it in M.get("lore", [])]
     out["far"] = [{kk: loc(vv) if kk in ("name", "text") else vv for kk, vv in it.items()} for it in M.get("far", [])]
