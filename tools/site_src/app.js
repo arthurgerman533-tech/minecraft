@@ -297,6 +297,7 @@ async function main(){
   renderMap(C);
   renderNether(C);
   renderEarth(C);
+  worldSwitch();
   renderRoster(C);
   renderWeather(C);
   renderChronicleTeaser(C);
@@ -415,7 +416,7 @@ function panZoom(o){
   const box=host.querySelector('.mbox'), cEl=host.querySelector('.mcoord'), fsBtn=host.querySelector('[data-fs]');
   const ar=()=>svg.clientHeight/Math.max(1,svg.clientWidth)||1;
   const apply=()=>{const cy=vb.y+vb.h/2; vb.h=vb.w*ar(); vb.y=cy-vb.h/2;
-    svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`); svg.style.setProperty('--k',vb.w/Math.max(1,svg.clientWidth));};
+    svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`); const k=vb.w/Math.max(1,svg.clientWidth); svg.style.setProperty('--k',k); if(o.onView) o.onView(k);};
   const fit=(x0,y0,x1,y1,pad=1)=>{const a=ar(), nw=Math.max(x1-x0,(y1-y0)/a)*pad; vb={x:(x0+x1)/2-nw/2,y:(y0+y1)/2-nw*a/2,w:nw,h:nw*a}; apply()};
   const toWorld=(cx,cy)=>{const r=svg.getBoundingClientRect();return [vb.x+(cx-r.left)/r.width*vb.w, vb.y+(cy-r.top)/r.height*vb.h]};
   const zoom=(f,cx,cy)=>{const nw=Math.min(maxW,Math.max(minW,vb.w*f)); f=nw/vb.w; const [wx,wy]=toWorld(cx,cy);
@@ -477,17 +478,52 @@ function panZoom(o){
   return {fit,apply,zoom,toWorld,get vb(){return vb},isFs,toggleFs};
 }
 
+// ---- подписи держав на картах (как в HOI4): крупное имя над точкой, полное название под ней ----
+// big/small — размер в единицах карты; на экране не мельче 12px и не крупнее 34px (style.css .plb/.pls)
+function powerLabels(el,g,list,o){
+  // o.side: {id:'w'|'e'} — подпись слева или справа от точки, когда соседи стоят слишком близко
+  list.forEach(p=>{const a=el('g',{class:'pl',style:`--c:${p.color}`},g), sd=(o.side||{})[p.id];
+    const x=sd?p.x+(sd==='w'?-o.off:o.off):p.x, an=sd?`;text-anchor:${sd==='w'?'end':'start'}`:'';
+    el('text',{x,y:sd?p.z:p.z-o.off,class:'plb'+(sd?' side':''),style:`--b:${o.big}px`+an},a).textContent=p.name;
+    if(p.full&&p.full!==p.name) el('text',{x,y:p.z+o.off,class:'pls',style:`--b:${o.small}px`+an},a).textContent=p.full;});
+  // мелкие полные названия прячем, когда они меньше 9px на экране
+  return k=>{g.classList.toggle('lsm',o.small/k<9)};
+}
+// переключатель «Мир 1 / Мир 2» над картой: оба мира в одном разделе #map, ссылка #earth открывает Мир 2
+const WORLDS={};
+function worldSwitch(){
+  const sw=$('#wSwitch'); if(!sw) return;
+  if(!WORLDS[2]){sw.remove(); const s2=$('#wSub2'); if(s2) s2.remove(); return}
+  sw.innerHTML=`<button data-w="1" role="tab">🗺️ ${T('Мир 1 · Ванильный','World 1 · Vanilla')}</button><button data-w="2" role="tab">🌍 ${T('Мир 2 · Реальная Земля','World 2 · Real Earth')}</button>`;
+  let cur=0;
+  const show=(n,save)=>{ if(n===cur) return; cur=n;
+    sw.querySelectorAll('button').forEach(b=>{const on=+b.dataset.w===n; b.classList.toggle('on',on); b.setAttribute('aria-selected',on)});
+    [1,2].forEach(i=>{const h=$(i===1?'#pxmap':'#pxearth'), t=$('#wSub'+i); if(h) h.hidden=i!==n; if(t) t.hidden=i!==n});
+    if(WORLDS[n]&&!WORLDS[n].shown){WORLDS[n].shown=1; WORLDS[n].reset()} else if(WORLDS[n]) WORLDS[n].apply();
+    if(save) try{localStorage.setItem('pxworld',n)}catch(e){} };
+  WORLDS.show=show;
+  sw.onclick=e=>{const b=e.target.closest('button'); if(b) show(+b.dataset.w,1)};
+  const fromHash=()=>{if(location.hash==='#earth'){show(2);return 1} if(location.hash==='#map'){show(1);return 1}};
+  addEventListener('hashchange',fromHash);
+  if(!fromHash()){let n=1; try{n=+localStorage.getItem('pxworld')||1}catch(e){} show(n===2?2:1)}
+}
+// кнопка «Эта держава в другом мире» в карточке
+const otherWorldBtn=(id,n)=>WORLDS[n]&&WORLDS[n].has(id)?` <button class="btn wgo" data-wgo="${n}" data-id="${esc(id)}">${n===2?'🌍 '+T('Где она в Мире 2','Find it in World 2'):'🗺️ '+T('Где она в Мире 1','Find it in World 1')}</button>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wgo]'); if(!b||!WORLDS.show) return; const n=+b.dataset.wgo, W=WORLDS[n];
+  const fs=$('.pxmap.fs'); if(fs&&fs.ctl) fs.ctl.toggleFs(false);
+  WORLDS.show(n,1); W.shown=1; W.focus(b.dataset.id); const sw=$('#wSwitch'); if(sw) sw.scrollIntoView({behavior:'smooth',block:'start'})});
+
 // ---- карта мира (данные: C.map из content/map.json и content/map_towns.json) ----
 function renderMap(C){
   const host=$('#pxmap'); if(!host||!C.map) return;
   const M=C.map, cfg=C.config, b=cfg.border, st=serverState(cfg);
   const rings=[['start',T('Старт','Start')],['w1',T('Н1','W1')],['w2',T('Н2','W2')],['w3',T('Н3','W3')],['w5',T('Н5','W5')],['w6',T('Н6','W6')]];
   const R=b.w6, ext=R*1.12, NS='http://www.w3.org/2000/svg';
-  const layers={powers:true,ancient:true,towns:true,grid:true,far:true,lore:true,wx:false,terrain:true,recent:true}; const TR=M.terrain, Z=M.zones; M.far=M.far||[]; M.lore=M.lore||[];
+  const layers={powers:true,labels:true,ancient:true,towns:true,grid:true,far:true,lore:true,wx:false,terrain:true,recent:true}; const TR=M.terrain, Z=M.zones; M.far=M.far||[]; M.lore=M.lore||[];
   let sel=st.started?null:'w6';
   host.innerHTML=`<div class="mtools">
      <div class="chips" id="mLayers">
-       <button data-l="powers" class="on">${T('Державы','Powers')}</button><button data-l="ancient" class="on">${T('Древние места','Ancient sites')}</button>
+       <button data-l="powers" class="on">${T('Державы','Powers')}</button><button data-l="labels" class="on">${T('Подписи','Labels')}</button><button data-l="ancient" class="on">${T('Древние места','Ancient sites')}</button>
        <button data-l="towns" class="on">${T('Города','Towns')}${M.towns.length?' ('+M.towns.length+')':''}</button><button data-l="grid" class="on">${T('Сетка','Grid')}</button>${TR?`<button data-l="terrain" class="on">${T('Рельеф','Terrain')}</button>`:''}<button data-l="wx" class="hl">🌦️ ${T('Погода','Weather')}</button>${C.cata?`<button data-l="recent" class="on" id="mRecBtn">🕒 ${T('Недавние катаклизмы','Recent cataclysms')}</button>`:''}${M.lore.length?`<button data-l="lore" class="on">${T('Метки лора','Lore tags')} (${M.lore.length})</button>`:''}${M.far.length?`<button data-l="far" class="on">${T('За границей','Beyond the border')}</button><button id="mAll" class="hl">🌍 ${T('Все миры','All worlds')} (${M.far.length})</button>`:''}</div>
      <div class="chips" id="mRings"><span class="lbl">${T('Граница','Border')}</span>${rings.map(r=>`<button data-r="${r[0]}">${r[1]}</button>`).join('')}</div>
    </div>
@@ -502,7 +538,7 @@ function renderMap(C){
      ${cfg.mapUrl?` <a class="btn" href="${esc(cfg.mapUrl)}" target="_blank" rel="noopener">🗺️ ${T('Живая карта BlueMap','Live BlueMap')}</a>`:''}</p>`;
   const svg=$('#msvg'), el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
   const cp=el('clipPath',{id:'mclip'},el('defs',{})); el('circle',{cx:0,cy:0,r:R},cp);
-  const g={}; ['base','terrain','wx','grid','powers','rings','ancient','towns','lore','recent','far','top'].forEach(k=>g[k]=el('g',{class:'g-'+k}));
+  const g={}; ['base','terrain','wx','grid','powers','rings','ancient','towns','lore','recent','far','top','labels'].forEach(k=>g[k]=el('g',{class:'g-'+k}));
   el('circle',{cx:0,cy:0,r:R,class:'land'},g.base);
   if(TR){const [x0,z0,x1,z1]=TR.bounds, q=8000; el('image',{href:TR.src,x:x0,y:z0,width:x1-x0,height:z1-z0,preserveAspectRatio:'none',class:'terr'},g.terrain);
     el('rect',{x:x0,y:z0,width:x1-x0,height:z1-z0,class:'terrb'},g.terrain);
@@ -532,11 +568,11 @@ function renderMap(C){
     el('text',{x:0,y:st.radius,class:'rt now'},g.rings).textContent=T('Сейчас ','Now ')+st.radius;}
   el('circle',{cx:0,cy:0,r:80,class:'spawnz'},g.top);
   const info=$('#minfo');
-  const pick=(o,kind)=>{info.innerHTML=`<b>${esc(o.name)}</b> <span class="mk">${esc(kind)}</span> <code>X ${o.x} · Z ${o.z}</code><div>${esc(o.text||'')}</div>`+(o.lore?`<p><a class="btn" href="lore/${esc(o.lore)}.html">📜 ${T('Читать лор','Read the lore')}</a></p>`:'')};
+  const pick=(o,kind,pid)=>{info.innerHTML=`<b>${esc(o.name)}</b> <span class="mk">${esc(kind)}</span> <code>X ${o.x} · Z ${o.z}</code>`+(o.full&&o.full!==o.name?`<div class="mk">${esc(o.full)}</div>`:'')+`<div>${esc(o.text||'')}</div>`+(o.lore||pid?`<p>${o.lore?`<a class="btn" href="lore/${esc(o.lore)}.html">📜 ${T('Читать лор','Read the lore')}</a>`:''}${pid?otherWorldBtn(pid,2):''}</p>`:'')};
   M.powers.forEach(p=>{const a=el('g',{class:'pw',tabindex:0},g.powers);
     el('circle',{cx:p.x,cy:p.z,r:230,fill:p.color,class:'pwa'},a); el('circle',{cx:p.x,cy:p.z,r:26,fill:p.color,class:'pwd'},a);
-    el('text',{x:p.x,y:p.z+60,class:'pt'},a).textContent=p.name;
-    a.onclick=()=>pick(p,M.blocs[p.bloc]||''); a.onkeydown=e=>{if(e.key==='Enter')pick(p,M.blocs[p.bloc]||'')};});
+    a.onclick=()=>pick(p,M.blocs[p.bloc]||'',p.id); a.onkeydown=e=>{if(e.key==='Enter')pick(p,M.blocs[p.bloc]||'',p.id)};});
+  const lbl=powerLabels(el,g.labels,M.powers,{big:80,small:30,off:34});
   M.ancient.forEach(p=>{const a=el('g',{class:'an',tabindex:0},g.ancient);
     el('circle',{cx:p.x,cy:p.z,r:20,class:'hit'},a); el('rect',{x:p.x-22,y:p.z-22,width:44,height:44,transform:`rotate(45 ${p.x} ${p.z})`,class:'and'},a);
     el('text',{x:p.x,y:p.z+62,class:'at'},a).textContent=p.name; a.onclick=()=>pick(p,T('Предтечи','Forerunners'));});
@@ -572,8 +608,10 @@ function renderMap(C){
   { const b=host.querySelector('#mAll'); if(b) b.onclick=e=>{e.stopPropagation();fitAll()}; }
   const reset=()=>ctl.fit(-ext,-ext,ext,ext);
   const fitTerrain=()=>{const [x0,z0,x1,z1]=TR.bounds; ctl.fit(x0,z0,x1,z1,1.7)};
-  const ctl=panZoom({host,svg,info,minW:120,maxW:14*ext,coord:(x,z)=>`X ${Math.round(x)} · Z ${Math.round(z)}`,reset:()=>M.far.length?fitAll():reset()});
-  TR?fitTerrain():M.far.length?fitAll():reset();
+  const ctl=panZoom({host,svg,info,minW:120,maxW:14*ext,onView:k=>lbl(k),coord:(x,z)=>`X ${Math.round(x)} · Z ${Math.round(z)}`,reset:()=>M.far.length?fitAll():reset()});
+  const home=()=>TR?fitTerrain():M.far.length?fitAll():reset(); home(); host.ctl=ctl;
+  WORLDS[1]={reset:home,apply:ctl.apply,has:id=>M.powers.some(p=>p.id===id),
+    focus:id=>{const p=M.powers.find(q=>q.id===id); if(!p) return; pick(p,M.blocs[p.bloc]||'',p.id); ctl.fit(p.x-700,p.z-700,p.x+700,p.z+700)}};
   // слой «Недавние катаклизмы»: журнал meteo.json (живой с сервера или демо) → метки на карте
   if(C.cata) meteoLive(cfg).then(([lm])=>renderRecent(C,lm||C.meteoDemo,{g:g.recent,el,R,Z,pick,focus:(x,z,w)=>ctl.fit(x-w/2,z,x+w/2,z)}));
 }
@@ -636,19 +674,19 @@ function renderRecent(C,D,m){
 }
 // ---- карта Земли (данные: C.map.earth из content/earth.json, единица = 1 км) ----
 function renderEarth(C){
-  const host=$('#pxearth'); if(!host||!C.map||!C.map.earth){const s=$('#earth');if(s)s.remove();return}
+  const host=$('#pxearth'); if(!host||!C.map||!C.map.earth){if(host)host.remove();return}
   const E=C.map.earth, M=C.map, NS='http://www.w3.org/2000/svg', [bx0,by0,bx1,by1]=E.box;
-  const layers={powers:true,seas:true,grid:true};
-  host.innerHTML=`<div class="mtools"><div class="chips" id="eLayers"><button data-l="powers" class="on">${T('Державы','Powers')} (${E.powers.length})</button><button data-l="seas" class="on">${T('Моря','Seas')}</button><button data-l="grid" class="on">${T('Параллели','Graticule')}</button></div>
+  const layers={powers:true,labels:true,seas:true,grid:true};
+  host.innerHTML=`<div class="mtools"><div class="chips" id="eLayers"><button data-l="powers" class="on">${T('Державы','Powers')} (${E.powers.length})</button><button data-l="labels" class="on">${T('Подписи','Labels')}</button><button data-l="seas" class="on">${T('Моря','Seas')}</button><button data-l="grid" class="on">${T('Параллели','Graticule')}</button></div>
      <div class="chips">${Object.entries(M.blocs).map(([k,v])=>`<span class="pill eb-${k}">${esc(v)}</span>`).join('')}</div></div>
    <div class="mbox ebox"><svg id="esvg" class="msvg esvg" role="img" aria-label="${T('Карта Земли PaxVanila','PaxVanila map of the Earth')}"></svg>
      ${ZOOMBTNS()}
      <div class="mcoord" id="ecoord">48° N · 25° E</div><div class="mcomp">${T('С','N')}↑</div></div>
    <div class="minfo" id="einfo"></div>
-   <p class="mnote">${T('Мир 2 строится по настоящей Земле. Контуры суши: Natural Earth 1:10 000 000. Державы стоят на местах своих исторических прообразов. В ванильном Мире 1 они стоят вокруг Монолита (карта выше), там у них свои координаты.','World 2 is built on the real Earth. Coastlines: Natural Earth 1:10,000,000. The powers stand where their historical prototypes were. In vanilla World 1 they surround the Monolith (map above) with their own coordinates.')}</p>`;
+   <p class="mnote">${T('Мир 2 строится по настоящей Земле. Контуры суши: Natural Earth 1:10 000 000. Державы стоят на местах своих исторических прообразов. В ванильном Мире 1 они стоят вокруг Монолита (переключатель над картой), там у них свои координаты.','World 2 is built on the real Earth. Coastlines: Natural Earth 1:10,000,000. The powers stand where their historical prototypes were. In vanilla World 1 they surround the Monolith (use the switch above the map) with their own coordinates.')}</p>`;
   const svg=$('#esvg'), el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
   const cp=el('clipPath',{id:'eclip'},el('defs',{})); el('rect',{x:bx0,y:by0,width:bx1-bx0,height:by1-by0},cp);
-  const g={}; ['base','grid','seas','powers'].forEach(k=>g[k]=el('g',{class:'g-'+k})); g.base.setAttribute('clip-path','url(#eclip)'); g.grid.setAttribute('clip-path','url(#eclip)');
+  const g={}; ['base','grid','seas','powers','labels'].forEach(k=>g[k]=el('g',{class:'g-'+k})); g.base.setAttribute('clip-path','url(#eclip)'); g.grid.setAttribute('clip-path','url(#eclip)');
   el('rect',{x:bx0,y:by0,width:bx1-bx0,height:by1-by0,class:'esea'},g.base);
   el('path',{d:E.land.map(r=>{let d='M'+r[0]+' '+r[1];for(let i=2;i<r.length;i+=2)d+='L'+r[i]+' '+r[i+1];return d+'Z'}).join(''),'fill-rule':'evenodd',class:'eland'},g.base);
   const pth=(L,z)=>L.map(r=>{let d='M'+r[0]+' '+r[1];for(let i=2;i<r.length;i+=2)d+='L'+r[i]+' '+r[i+1];return d+(z?'Z':'')}).join('');
@@ -659,20 +697,22 @@ function renderEarth(C){
   for(let lon=-10;lon<=60;lon+=10){el('line',{x1:gx(lon),y1:by0,x2:gx(lon),y2:by1,class:'gl'},g.grid); el('text',{x:gx(lon)+6,y:by1-20,class:'gt'},g.grid).textContent=Math.abs(lon)+'°'+(lon<0?' W':' E');}
   E.seas.forEach(s=>{el('text',{x:s.x,y:s.z??s.y,class:'esn'},g.seas).textContent=s.name});
   const info=$('#einfo');
-  const pick=p=>{info.innerHTML=`<b>${esc(p.name)}</b> <span class="mk">${esc(M.blocs[p.bloc]||'')}</span> <code>${p.lat.toFixed(1)}° N · ${p.lon.toFixed(1)}° E</code><div><b>${T('В реальной истории','In real history')}:</b> ${esc(p.real)}.</div><div>${esc(p.text||'')}</div><div class="mk">${T('В Мире 1','In World 1')}: X ${p.x0} · Z ${p.z0}</div>`};
+  const pick=p=>{info.innerHTML=`<b>${esc(p.name)}</b> <span class="mk">${esc(M.blocs[p.bloc]||'')}</span> <code>${p.lat.toFixed(1)}° N · ${p.lon.toFixed(1)}° E</code><div><b>${T('В реальной истории','In real history')}:</b> ${esc(p.real)}.</div><div>${esc(p.text||'')}</div><div class="mk">${T('В Мире 1','In World 1')}: X ${p.x0} · Z ${p.z0}</div>${otherWorldBtn(p.id,1)?`<p>${otherWorldBtn(p.id,1)}</p>`:''}`};
   const pw=E.powers.map(p=>({...p,x0:(M.powers.find(q=>q.id===p.id)||{}).x,z0:(M.powers.find(q=>q.id===p.id)||{}).z}));
   pw.forEach(p=>{const a=el('g',{class:'pw',tabindex:0},g.powers);
     el('circle',{cx:p.x,cy:p.z,r:260,fill:p.color,class:'pwa'},a); el('circle',{cx:p.x,cy:p.z,r:34,fill:p.color,class:'pwd'},a);
-    el('text',{x:p.x,y:p.z+60,class:'pt'},a).textContent=p.name;
     const go=()=>pick(p); a.onclick=go; a.onkeydown=e=>{if(e.key==='Enter')go()};});
+  const lbl=powerLabels(el,g.labels,pw,{big:120,small:46,off:44,side:{islands:'w'}});
   const rome=pw.find(p=>p.id==='romea')||pw[0]; if(rome) pick(rome);
   $('#eLayers').onclick=e=>{const k=e.target.dataset.l;if(!k)return;layers[k]=!layers[k];e.target.classList.toggle('on',layers[k]);g[k].style.display=layers[k]?'':'none'};
   // на узком экране сразу показываем державы крупно, на широком — всю карту
   const reset=()=>{const xs=pw.map(p=>p.x), zs=pw.map(p=>p.z), m=420;
     if(svg.clientWidth<700) ctl.fit(Math.max(bx0,Math.min(...xs)-m),Math.max(by0,Math.min(...zs)-m),Math.min(bx1,Math.max(...xs)+m),Math.min(by1,Math.max(...zs)+m));
     else ctl.fit(bx0,by0,bx1,by1)};
-  const ctl=panZoom({host,svg,info,minW:300,maxW:2*(bx1-bx0),reset,coord:(wx,wy)=>{const lat=48-wy/111.32, lon=25+wx/K; return `${Math.abs(lat).toFixed(1)}° ${lat<0?'S':'N'} · ${Math.abs(lon).toFixed(1)}° ${lon<0?'W':'E'}`}});
-  reset();
+  const ctl=panZoom({host,svg,info,minW:300,maxW:2*(bx1-bx0),reset,onView:k=>lbl(k),coord:(wx,wy)=>{const lat=48-wy/111.32, lon=25+wx/K; return `${Math.abs(lat).toFixed(1)}° ${lat<0?'S':'N'} · ${Math.abs(lon).toFixed(1)}° ${lon<0?'W':'E'}`}});
+  reset(); host.ctl=ctl;
+  WORLDS[2]={reset,apply:ctl.apply,has:id=>pw.some(p=>p.id===id),
+    focus:id=>{const p=pw.find(q=>q.id===id); if(!p) return; pick(p); ctl.fit(p.x-900,p.z-900,p.x+900,p.z+900)}};
 }
 // ---- карта Незера (данные: C.map.nether из content/map.json; 1 блок Незера = 8 блоков наверху) ----
 function renderNether(C){

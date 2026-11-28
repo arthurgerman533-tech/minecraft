@@ -27,6 +27,10 @@
     "ru": "Ромея",
     "en": "Romea"
    },
+   "full": {
+    "ru": "Священная Ромейская Республика",
+    "en": "Holy Romean Republic"
+   },
    "text": {
     "ru": "Хранители печати у самого Монолита. Наследие: пакт за 50$, фокус SPQR.",
     "en": "Keepers of the seal, right by the Monolith. Heritage: pacts for $50, the SPQR focus."
@@ -41,6 +45,10 @@
    "name": {
     "ru": "Карфаген",
     "en": "Carthage"
+   },
+   "full": {
+    "ru": "Карфагенская Торговая Держава",
+    "en": "Carthaginian Trade Power"
    },
    "text": {
     "ru": "Торговая держава на южном берегу. Наследие: +25$ в день, дешёвые осадные орудия.",
@@ -57,6 +65,10 @@
     "ru": "Эллада",
     "en": "Hellas"
    },
+   "full": {
+    "ru": "Эллинская Морская Лига",
+    "en": "Hellenic Maritime League"
+   },
    "text": {
     "ru": "Морская лига юго-западных островов. Наследие: дыхание под водой.",
     "en": "A maritime league of the south-western isles. Heritage: water breathing."
@@ -71,6 +83,10 @@
    "name": {
     "ru": "Галлия",
     "en": "Gaul"
+   },
+   "full": {
+    "ru": "Галльская Конфедерация",
+    "en": "Gallic Confederation"
    },
    "text": {
     "ru": "Леса и священные рощи запада. Наследие: осенний урожай, регенерация дома.",
@@ -102,6 +118,10 @@
     "ru": "Германия",
     "en": "Germany"
    },
+   "full": {
+    "ru": "Германский Союз Племён",
+    "en": "Germanic Union of Tribes"
+   },
    "text": {
     "ru": "Железо и уголь севера. Наследие: скорость дома, +100$ в день с фокусом.",
     "en": "Iron and coal of the north. Heritage: speed at home, +$100 a day with its focus."
@@ -132,6 +152,10 @@
     "ru": "Дакия",
     "en": "Dacia"
    },
+   "full": {
+    "ru": "Дакийское Царство",
+    "en": "Kingdom of Dacia"
+   },
    "text": {
     "ru": "Горы и медные рудники востока, бывший Каэр-Брун. Наследие: спешка в шахтах.",
     "en": "Mountains and copper mines of the east, once Caer-Brun. Heritage: haste in the mines."
@@ -147,6 +171,10 @@
     "ru": "Орда",
     "en": "The Horde"
    },
+   "full": {
+    "ru": "Великая Степная Орда",
+    "en": "Great Steppe Horde"
+   },
    "text": {
     "ru": "Великая степь юго-востока. Наследие: скорость в дикой местности.",
     "en": "The great steppe of the south-east. Heritage: speed in the wilds."
@@ -161,6 +189,10 @@
    "name": {
     "ru": "Скифия",
     "en": "Scythia"
+   },
+   "full": {
+    "ru": "Скифское Царство",
+    "en": "Scythian Kingdom"
    },
    "text": {
     "ru": "Курганы дальнего востока. Наследие: +20$ в день за город, дань вассалов 15%.",
