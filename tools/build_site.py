@@ -534,6 +534,8 @@ def main():
             if fn == "world_map_big.webp":  # подробная карта только на сайте, в APK лёгкая
                 continue
             shutil.copy(os.path.join(DOCS, "img", fn), os.path.join(APP_ASSETS, "img", fn))
+        # вопросы викторины для мини-игры «Викторина Монолита» (оба языка, выбирает приложение)
+        shutil.copy(os.path.join(ROOT, "content", "quiz.json"), os.path.join(APP_ASSETS, "quiz.json"))
         make_icon(1024).convert("RGB").save(os.path.join(APP_ASSETS, "icon.png"))
         make_icon(1024, maskable=True, bg=False).save(os.path.join(APP_ASSETS, "icon_fg.png"))
     print("Готово: docs/ (сайт, русский), docs/en/ (английский) и app/assets/ (приложение).")
