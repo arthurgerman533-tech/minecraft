@@ -246,7 +246,7 @@ html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
 .xltabs{display:flex;gap:2px;background:#f3f3f3;border-top:1px solid #d0d0d0;padding:0 6px;overflow:auto}
 .xltabs button{all:unset;cursor:pointer;padding:6px 14px;color:#444;border-bottom:3px solid transparent;white-space:nowrap}
 .xltabs button.on{background:#fff;color:#217346;font-weight:700;border-bottom-color:#217346}
-.btnlink{display:inline-block;text-decoration:none}
+.btnlink{display:inline-block;text-decoration:none}.talk{max-width:820px}.talk .utterances{max-width:100%}
 </style>
 <script>try{document.documentElement.dataset.skin=localStorage.getItem("pvskin")||"hq"}catch{document.documentElement.dataset.skin="hq"}</script>
 </head>
@@ -256,7 +256,7 @@ html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
   <div class="top"><div class="brand">PaxVanila · Hearts of Iron IV</div><div class="topr"><select id="skin" class="skin" aria-label="Оформление"><option value="hq">Штаб HOI4</option><option value="lamp">Вечер у лампы</option><option value="gold">PaxVanila золото</option><option value="esports">Киберспорт</option><option value="poster">Агитплакат</option></select><button id="editBtn">Редактировать</button></div></div>
  </div>
 </header>
-<nav id="tabs"><div class="w"><a href="#tier">Тир-лист</a><a href="#players">Игроки</a><a href="#ratings">Оценки</a><a href="#sheet">Таблица</a><a href="#calc">Калькулятор</a><a href="#winrate">Винрейт</a><a href="#games">Катки</a><a href="#replay">Разбор</a><a href="#seasons">Сезоны</a><a href="#balance">Балансер</a></div></nav>
+<nav id="tabs"><div class="w"><a href="#tier">Тир-лист</a><a href="#players">Игроки</a><a href="#ratings">Оценки</a><a href="#sheet">Таблица</a><a href="#calc">Калькулятор</a><a href="#winrate">Винрейт</a><a href="#games">Катки</a><a href="#replay">Разбор</a><a href="#seasons">Сезоны</a><a href="#balance">Балансер</a><a href="#talk">Комментарии</a></div></nav>
 
 <section id="tier" class="hero">
   <div class="w">
@@ -340,6 +340,12 @@ html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
  <div class="kpis" id="kpis"></div>
  <div id="srows"></div>
  <div class="legend"><span style="--c:var(--ax)">Ось</span><span style="--c:var(--al)">Союзники</span><span style="--c:var(--co)">Коминтерн</span><span style="--c:#6b6455">ничья / не записано</span></div>
+</div></section>
+
+<section id="talk"><div class="w">
+ <h2>Комментарии</h2>
+ <p class="lead">Пиши, что думаешь о катках, тир-листе и оценках. Чтобы оставить комментарий, войди через GitHub (бесплатный аккаунт). Читать можно без входа.</p>
+ <div id="talkBox" class="talk"><p class="note">Комментарии загружаются…</p></div>
 </div></section>
 
 <section id="balance"><div class="w">
@@ -617,11 +623,13 @@ ${gameText(g,'')}
   gaiTmp[id]=a;box.innerHTML=gaiHTML(g,a,false);
  }catch(err){box.innerHTML=`<div class="aiv"><p class="note">${esc(aiErr(err))}</p></div>`}
  finally{e.target.disabled=false}});
-const VIEWS=['tier','players','ratings','sheet','calc','winrate','games','replay','seasons','balance'];
+const VIEWS=['tier','players','ratings','sheet','calc','winrate','games','replay','seasons','balance','talk'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'tier';
  VIEWS.forEach(id=>$(id).classList.toggle('on',id===v));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  document.querySelector('#tabs a.on')?.scrollIntoView({block:'nearest',inline:'nearest'})}
-addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+addEventListener('hashchange',()=>{route();scrollTo(0,0);loadTalk()});
+let talkOn=false;function loadTalk(){if(talkOn||location.hash!=='#talk')return;talkOn=true;const box=$('talkBox');box.innerHTML='';const sc=document.createElement('script');sc.src='https://utteranc.es/client.js';sc.async=true;sc.crossOrigin='anonymous';sc.setAttribute('repo','arthurgerman533-tech/minecraft');sc.setAttribute('issue-term','PaxVanila HOI4 · комментарии');sc.setAttribute('label','hoi4-комментарии');sc.setAttribute('theme','github-dark');box.appendChild(sc)}
+setTimeout(loadTalk,0);
 function render(){CC=null;fillSeasons();renderPlayers();
  {const e=$('kc_p'),v=e.value;e.innerHTML='<option value="">новый / без игрока</option>'+S.players.map(p=>`<option value="${esc(p.nick)}">${esc(p.nick)}</option>`).join('');const first=!Object.keys(kc).length,keep=!first&&[...e.options].some(o=>o.value===v);e.value=keep?v:(S.players[0]?.nick||'');if(!keep)kcLoad();else kcDraw();aiFill()}renderTiers();renderRatings();renderWinrate();renderGames();renderSeasons();renderCalc();renderPick();renderSheet();
  document.body.classList.toggle('edit-on',edit);$('editBtn').textContent=edit?'Готово':'Редактировать';
