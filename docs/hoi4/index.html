@@ -133,7 +133,7 @@ td.name:hover{color:var(--gold)}
 .aiv{background:var(--bg3);border-radius:12px;padding:14px 16px;margin-top:10px}
 .aiv p{margin:0 0 10px}.aiv ul{margin:4px 0 10px;padding-left:20px}
 .aisk{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.aisk span{background:var(--bg2);border-radius:8px;padding:4px 10px;font-size:14px}.aisk b{color:var(--gold)}
-.ai-only,.xls-only{display:none!important}.has-dl .xls-only{display:flex!important}.has-ai .ai-only{display:flex!important}
+.ai-only,.xls-only{display:none!important}.has-dl .xls-only{display:flex!important}.has-ai .ai-only{display:flex!important}.has-dl p.xls-only{display:block!important}
 .gai .aiv{margin-top:12px}
 .aig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin:8px 0}
 .aig div{background:var(--bg2);border-radius:10px;padding:8px 12px;font-size:14px}.aig b{color:var(--gold);float:right}
@@ -233,6 +233,20 @@ html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
 .skin{width:auto;min-height:40px;padding:6px 10px;font-size:14px}
 .topr{display:flex;gap:8px;align-items:center}
 @media(max-width:600px){.tier{grid-template-columns:70px minmax(0,1fr)}.tl{font-size:26px}.srow{grid-template-columns:96px minmax(0,1fr) 44px;font-size:14px}.sk{grid-template-columns:100px minmax(0,1fr) 40px}table{font-size:14px}th,td{padding:8px}.scroll .name{position:sticky;left:0;background:var(--bg2);z-index:1}}
+
+.xl{border:1px solid #9aa39a;background:#fff;color:#1f1f1f;font:13px/1.3 Calibri,"Segoe UI",Arial,sans-serif;border-radius:4px;overflow:hidden}
+.xlbar{display:flex;border-bottom:1px solid #d0d0d0;background:#f3f3f3}.xlref{width:70px;padding:5px 8px;border-right:1px solid #d0d0d0;color:#444}.xlfx{flex:1;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.xlfx:before{content:"fx  ";color:#888;font-style:italic}
+.xlgrid{overflow:auto;max-height:70vh}.xlgrid table{border-collapse:separate;border-spacing:0;background:#fff;width:auto;font-size:13px}
+.xlgrid th,.xlgrid td{border-right:1px solid #e1e1e1;border-bottom:1px solid #e1e1e1;padding:3px 8px;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis;text-align:left;color:#1f1f1f;font-weight:400;cursor:cell}
+.xlgrid thead th{position:sticky;top:0;background:#f3f3f3;color:#555;text-align:center;z-index:2;font-size:12px}
+.xlgrid tbody th{position:sticky;left:0;background:#f3f3f3;color:#555;text-align:center;min-width:36px;z-index:1;font-size:12px}
+.xlgrid thead th:first-child{left:0;z-index:3}
+.xlgrid tr.h td{font-weight:700;background:#e2efda;position:sticky;top:23px;z-index:1}
+.xlgrid td.n{text-align:right}.xlgrid td.f{background:#f4faf1}.xlgrid td.sel{outline:2px solid #217346;outline-offset:-2px}
+.xltabs{display:flex;gap:2px;background:#f3f3f3;border-top:1px solid #d0d0d0;padding:0 6px;overflow:auto}
+.xltabs button{all:unset;cursor:pointer;padding:6px 14px;color:#444;border-bottom:3px solid transparent;white-space:nowrap}
+.xltabs button.on{background:#fff;color:#217346;font-weight:700;border-bottom-color:#217346}
+.btnlink{display:inline-block;text-decoration:none}
 </style>
 <script>try{document.documentElement.dataset.skin=localStorage.getItem("pvskin")||"hq"}catch{document.documentElement.dataset.skin="hq"}</script>
 </head>
@@ -242,7 +256,7 @@ html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
   <div class="top"><div class="brand">PaxVanila · Hearts of Iron IV</div><div class="topr"><select id="skin" class="skin" aria-label="Оформление"><option value="hq">Штаб HOI4</option><option value="lamp">Вечер у лампы</option><option value="gold">PaxVanila золото</option><option value="esports">Киберспорт</option><option value="poster">Агитплакат</option></select><button id="editBtn">Редактировать</button></div></div>
  </div>
 </header>
-<nav id="tabs"><div class="w"><a href="#tier">Тир-лист</a><a href="#players">Игроки</a><a href="#ratings">Оценки</a><a href="#calc">Калькулятор</a><a href="#winrate">Винрейт</a><a href="#games">Катки</a><a href="#replay">Разбор</a><a href="#seasons">Сезоны</a><a href="#balance">Балансер</a></div></nav>
+<nav id="tabs"><div class="w"><a href="#tier">Тир-лист</a><a href="#players">Игроки</a><a href="#ratings">Оценки</a><a href="#sheet">Таблица</a><a href="#calc">Калькулятор</a><a href="#winrate">Винрейт</a><a href="#games">Катки</a><a href="#replay">Разбор</a><a href="#seasons">Сезоны</a><a href="#balance">Балансер</a></div></nav>
 
 <section id="tier" class="hero">
   <div class="w">
@@ -282,8 +296,15 @@ html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
 <section id="ratings"><div class="w">
  <h2>Оценки навыков</h2>
  <p class="lead">По 10-балльной шкале. Итог = среднее пяти оценок, оно идёт в калькулятор рейтинга. Нажми на заголовок, чтобы отсортировать.</p>
- <div class="bar xls-only" style="margin:0 0 16px"><button class="pri" id="xlsBtn">Скачать Excel-таблицу игроков</button><span class="note" id="xlsNote">Листы: игроки, винрейт по странам, катки. Данные на момент скачивания.</span></div>
+ <div class="bar" style="margin:0 0 16px"><a class="pri btnlink" href="#sheet">Открыть таблицу игроков</a><button class="xls-only" id="xlsBtn">Скачать Excel</button></div>
  <div class="scroll"><table id="rtab"></table></div>
+</div></section>
+
+<section id="sheet"><div class="w">
+ <h2>Таблица игроков</h2>
+ <p class="lead">Та же таблица, что в Excel, прямо на сайте. Внизу три листа: игроки, винрейт по странам, катки. Считается сама из текущих данных.</p>
+ <div class="xl"><div class="xlbar"><span class="xlref" id="xlRef">A1</span><span class="xlfx" id="xlFx"></span></div><div class="xlgrid" id="xlGrid"></div><div class="xltabs" id="xlTabs"></div></div>
+ <p class="note xls-only" style="margin-top:10px">Нужен файл? <a href="#" id="xlsLink">Скачать .xlsx</a></p>
 </div></section>
 
 <section id="winrate"><div class="w">
@@ -358,7 +379,7 @@ html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
 "players":[
 {"nick":"Arthur","role":"ведущий · в игре Rommel533","skills":{},"desc":"","cs":{},"tier":"B"},
 {"nick":"ushiitaq","role":"в игре sss","skills":{},"desc":"","cs":{},"tier":""},
-{"nick":"Sapr","role":"в игре andrey[RUS]","skills":{},"desc":"","cs":{},"tier":""},
+{"nick":"Sapr","role":"в игре andrey[RUS]","skills":{},"desc":"","cs":{},"tier":"B"},
 {"nick":"William Afton","role":"в игре :3","skills":{},"desc":"","cs":{},"tier":""}],
 "games":[
 {"id":"g1","num":0,"season":1,"replay":true,"title":"Ост фронт 1941","date":"2026-12-27","ingame":"1941-06 → 1943-08","mode":"PaxVanilaFamily · Ост фронт","winner":1,"mvp":"","note":"Поражение Германии и Бандеры, август 1943.",
@@ -596,13 +617,13 @@ ${gameText(g,'')}
   gaiTmp[id]=a;box.innerHTML=gaiHTML(g,a,false);
  }catch(err){box.innerHTML=`<div class="aiv"><p class="note">${esc(aiErr(err))}</p></div>`}
  finally{e.target.disabled=false}});
-const VIEWS=['tier','players','ratings','calc','winrate','games','replay','seasons','balance'];
+const VIEWS=['tier','players','ratings','sheet','calc','winrate','games','replay','seasons','balance'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'tier';
  VIEWS.forEach(id=>$(id).classList.toggle('on',id===v));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  document.querySelector('#tabs a.on')?.scrollIntoView({block:'nearest',inline:'nearest'})}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 function render(){CC=null;fillSeasons();renderPlayers();
- {const e=$('kc_p'),v=e.value;e.innerHTML='<option value="">новый / без игрока</option>'+S.players.map(p=>`<option value="${esc(p.nick)}">${esc(p.nick)}</option>`).join('');const first=!Object.keys(kc).length,keep=!first&&[...e.options].some(o=>o.value===v);e.value=keep?v:(S.players[0]?.nick||'');if(!keep)kcLoad();else kcDraw();aiFill()}renderTiers();renderRatings();renderWinrate();renderGames();renderSeasons();renderCalc();renderPick();
+ {const e=$('kc_p'),v=e.value;e.innerHTML='<option value="">новый / без игрока</option>'+S.players.map(p=>`<option value="${esc(p.nick)}">${esc(p.nick)}</option>`).join('');const first=!Object.keys(kc).length,keep=!first&&[...e.options].some(o=>o.value===v);e.value=keep?v:(S.players[0]?.nick||'');if(!keep)kcLoad();else kcDraw();aiFill()}renderTiers();renderRatings();renderWinrate();renderGames();renderSeasons();renderCalc();renderPick();renderSheet();
  document.body.classList.toggle('edit-on',edit);$('editBtn').textContent=edit?'Готово':'Редактировать';
  $('nicks').innerHTML=S.players.map(p=>`<option value="${esc(p.nick)}">`).join('')}
 
@@ -718,17 +739,29 @@ function xlsData(){
  const gm=[['Сезон','№','Дата','Катка','Мод','По игре','Сторона','Блок','Игрок','Страна','Роль','Результат стороны','MVP','Заметка']];
  [...S.games].sort(byOrder).forEach(g=>g.sides.forEach((sd,i)=>(sd.players.length?sd.players:[{nick:'ИИ',c:''}]).forEach(x=>gm.push([g.season??'',g.num??'',g.date||'',g.title,g.mode||'',g.ingame||'',i+1,BLOCS[sd.bloc]?.[0]||'',x.nick,C[x.c]||x.c||'',x.r==='gen'?'генерал':'',g.winner>=0?(g.winner===i?'победа':'поражение'):g.winner===-2?'ничья':'нет итога',g.mvp===x.nick?'MVP':'',g.note||'']))));
  return {'Игроки':pl,'Винрейт по странам':wr,'Катки':gm}}
+const XF={'Игроки':{10:n=>`=IFERROR(ROUND(AVERAGE(F${n}:J${n}),1),"")`,15:n=>`=IF(N${n}>0,ROUND(O${n}/N${n}*100,0),"")`}};
+const xfOf=(sh,r,c)=>r>0&&XF[sh]?.[c]?XF[sh][c](r+1):null;
 window.__xlsData=xlsData;
 let DL=null;
 const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('библиотека Excel не загрузилась'));document.head.appendChild(sc)});
 $('xlsBtn').addEventListener('click',async()=>{if(!DL&&window.claude)return;const b=$('xlsBtn');b.disabled=true;
  try{await loadXLSX();const wb=XLSX.utils.book_new();
-  for(const [name,rows] of Object.entries(xlsData())){const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((h,i)=>({wch:Math.min(50,Math.max(8,...rows.map(r=>String(r[i]??'').length))+2)}));ws['!freeze']={xSplit:1,ySplit:1};XLSX.utils.book_append_sheet(wb,ws,name)}
+  for(const [name,rows] of Object.entries(xlsData())){const ws=XLSX.utils.aoa_to_sheet(rows);rows.forEach((r,ri)=>r.forEach((v,ci)=>{const f=xfOf(name,ri,ci);if(f){const a=XLSX.utils.encode_cell({r:ri,c:ci});ws[a]={t:v===''?'s':'n',v,f:f.slice(1)}}}));ws['!cols']=rows[0].map((h,i)=>({wch:Math.min(50,Math.max(8,...rows.map(r=>String(r[i]??'').length))+2)}));ws['!freeze']={xSplit:1,ySplit:1};XLSX.utils.book_append_sheet(wb,ws,name)}
   const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
   const fn=`PaxVanila_игроки_${new Date().toLocaleDateString('sv')}.xlsx`;if(!DL){XLSX.writeFile(wb,fn);return}
   await DL.save({filename:fn,data:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});toast('Таблица сохранена')}
  catch(e){toast('Не скачалось: '+(e?.message||e?.code||e))}finally{b.disabled=false}});
 
+/* ---------- Excel-like sheet view ---------- */
+let XS='Игроки';
+const colL=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
+function renderSheet(){const data=xlsData();if(!data[XS])XS=Object.keys(data)[0];const rows=data[XS],nc=Math.max(...rows.map(r=>r.length));
+ $('xlTabs').innerHTML=Object.keys(data).map(n=>`<button class="${n===XS?'on':''}" data-s="${esc(n)}">${esc(n)}</button>`).join('');
+ $('xlGrid').innerHTML=`<table><thead><tr><th></th>${Array.from({length:nc},(_,i)=>`<th>${colL(i)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,ri)=>`<tr class="${ri?'':'h'}"><th>${ri+1}</th>${Array.from({length:nc},(_,ci)=>{const v=r[ci]??'';const f=xfOf(XS,ri,ci);return `<td class="${typeof v==='number'?'n':''}${f?' f':''}" data-r="${ri}" data-c="${ci}" title="${esc(f||String(v))}">${esc(String(v))}</td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+ $('xlRef').textContent='A1';$('xlFx').textContent=String(rows[0]?.[0]??'')}
+$('xlTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){XS=b.dataset.s;renderSheet()}});
+$('xlGrid').addEventListener('click',e=>{const td=e.target.closest('td');if(!td)return;$('xlGrid').querySelectorAll('td.sel').forEach(x=>x.classList.remove('sel'));td.classList.add('sel');$('xlRef').textContent=colL(+td.dataset.c)+(+td.dataset.r+1);$('xlFx').textContent=td.title});
+$('xlsLink').addEventListener('click',e=>{e.preventDefault();$('xlsBtn').click()});
 /* ---------- saving ---------- */
 let saveT=null;
 function save(){render();clearTimeout(saveT);saveT=setTimeout(publish,900)}
