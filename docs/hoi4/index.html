@@ -246,7 +246,18 @@ html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
 .xltabs{display:flex;gap:2px;background:#f3f3f3;border-top:1px solid #d0d0d0;padding:0 6px;overflow:auto}
 .xltabs button{all:unset;cursor:pointer;padding:6px 14px;color:#444;border-bottom:3px solid transparent;white-space:nowrap}
 .xltabs button.on{background:#fff;color:#217346;font-weight:700;border-bottom-color:#217346}
-.btnlink{display:inline-block;text-decoration:none}.vs{opacity:.7;align-self:center}.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}.cmp>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.btnlink{display:inline-block;text-decoration:none}.du-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:6px 0 14px}.du-set>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px}
+.du-set select{width:100%}.du-side{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}.du-dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.du-front{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:16px 0 6px}.du-front div{height:46px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;transition:background .5s}
+.du-caps{display:flex;justify-content:space-between;font-size:13px;opacity:.85}
+.du-alloc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.du-alloc>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+.du-alloc b{display:block;font-size:34px;margin:6px 0}.du-alloc button{width:44px;height:44px;font-size:22px;padding:0;margin:0 4px}
+.du-res{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.du-res>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}.du-res b{font-size:24px}
+.du-cover{background:var(--bg2);border:1px dashed var(--gold);border-radius:12px;padding:40px 16px;text-align:center}.du-cover h3{margin:0 0 10px}
+.du-log{font-size:14px;opacity:.85;max-height:180px;overflow:auto;margin-top:10px}.du-big{font-size:28px;margin:10px 0}
+.du-score{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;margin-top:8px;opacity:.85}
+@media(max-width:700px){.du-alloc{gap:6px}.du-alloc b{font-size:28px}.du-alloc button{width:38px;height:38px;margin:0 1px}.du-front div{height:38px;font-size:10px}}
+.vs{opacity:.7;align-self:center}.cmp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}.cmp>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
 .cmp h3{margin:0 0 6px;display:flex;align-items:center;gap:10px}.cmprow{display:grid;grid-template-columns:1fr 150px 1fr;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.cmprow b{font-size:18px}.cmprow .l{text-align:right}.cmprow .m{text-align:center;opacity:.75;font-size:14px}.cmprow .win{color:var(--gold)}
 .h2h{margin-top:16px;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
 .recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}.rec{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 16px}.rec span{font-size:13px;opacity:.75;text-transform:uppercase;letter-spacing:.04em}.rec b{display:block;font-size:26px;margin:4px 0}.rec p{margin:0;font-size:14px;opacity:.85}
@@ -270,7 +281,7 @@ html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
   <div class="top"><div class="brand">PaxVanila · Hearts of Iron IV</div><div class="topr"><select id="skin" class="skin" aria-label="Оформление"><option value="hq">Штаб HOI4</option><option value="lamp">Вечер у лампы</option><option value="gold">PaxVanila золото</option><option value="esports">Киберспорт</option><option value="poster">Агитплакат</option></select><button id="editBtn">Редактировать</button></div></div>
  </div>
 </header>
-<nav id="tabs"><div class="w"><a href="#tier">Тир-лист</a><a href="#players">Игроки</a><a href="#ratings">Оценки</a><a href="#sheet">Таблица</a><a href="#calc">Калькулятор</a><a href="#winrate">Винрейт</a><a href="#games">Катки</a><a href="#replay">Разбор</a><a href="#seasons">Сезоны</a><a href="#compare">Сравнение</a><a href="#records">Рекорды</a><a href="#balance">Балансер</a><a href="#rules">Правила</a></div></nav>
+<nav id="tabs"><div class="w"><a href="#tier">Тир-лист</a><a href="#players">Игроки</a><a href="#ratings">Оценки</a><a href="#sheet">Таблица</a><a href="#calc">Калькулятор</a><a href="#winrate">Винрейт</a><a href="#games">Катки</a><a href="#replay">Разбор</a><a href="#seasons">Сезоны</a><a href="#compare">Сравнение</a><a href="#records">Рекорды</a><a href="#balance">Балансер</a><a href="#rules">Правила</a><a href="#duel">Мини-игра</a></div></nav>
 
 <section id="tier" class="hero">
   <div class="w">
@@ -373,6 +384,12 @@ html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
  <h2>Правила сервера</h2>
  <div id="rulesView" class="rules"></div>
  <div class="edit-only"><label class="f" for="rulesEd">Текст правил: «## » в начале строки = заголовок, «- » = пункт</label><textarea id="rulesEd" rows="16" style="width:100%"></textarea><div class="bar"><button class="pri" id="rulesSave">Сохранить правила</button></div></div>
+</div></section>
+
+<section id="duel"><div class="w">
+ <h2>Мини-игра «Фронт»</h2>
+ <p class="lead">Игрок против игрока. Каждый ход тайно раскидываешь дивизии по трём участкам: север, центр, юг. Где войск больше, там прорыв. Кто выиграл больше участков, тот двигает фронт. Дошёл до вражеской столицы, значит победил. Навыки игрока из тир-листа дают бонусы.</p>
+ <div id="duelBox"></div>
 </div></section>
 
 <section id="player"><div class="w" id="ppage"></div></section>
@@ -643,12 +660,12 @@ ${gameText(g,'')}
   gaiTmp[id]=a;box.innerHTML=gaiHTML(g,a,false);
  }catch(err){box.innerHTML=`<div class="aiv"><p class="note">${esc(aiErr(err))}</p></div>`}
  finally{e.target.disabled=false}});
-const VIEWS=['tier','players','ratings','sheet','calc','winrate','games','replay','seasons','compare','records','balance','rules','player'];
+const VIEWS=['tier','players','ratings','sheet','calc','winrate','games','replay','seasons','compare','records','balance','rules','duel','player'];
 function route(){const hv=location.hash.slice(1);const v=hv.startsWith('player/')?'player':VIEWS.includes(hv)?hv:'tier';if(v==='player')renderPage(decodeURIComponent(hv.slice(7)));
  VIEWS.forEach(id=>$(id).classList.toggle('on',id===v));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  document.querySelector('#tabs a.on')?.scrollIntoView({block:'nearest',inline:'nearest'})}
 addEventListener('hashchange',()=>{route();scrollTo(0,0);loadTalk()});
-const TALKN={tier:'Тир-лист',players:'Игроки',ratings:'Оценки',sheet:'Таблица',calc:'Калькулятор',winrate:'Винрейт',games:'Катки',replay:'Разбор',seasons:'Сезоны',balance:'Балансер',compare:'Сравнение',records:'Рекорды',rules:'Правила'};
+const TALKN={tier:'Тир-лист',players:'Игроки',ratings:'Оценки',sheet:'Таблица',calc:'Калькулятор',winrate:'Винрейт',games:'Катки',replay:'Разбор',seasons:'Сезоны',balance:'Балансер',compare:'Сравнение',records:'Рекорды',rules:'Правила',duel:'Мини-игра'};
 function loadTalk(){const hv=decodeURIComponent(location.hash.slice(1)),pn=hv.startsWith('player/')?hv.slice(7):null,v=pn!=null?'player':VIEWS.includes(hv)?hv:'tier';const sec=$(v);const ex=sec.querySelector('.talk');if(ex){if(v!=='player'||ex.dataset.p===pn)return;ex.remove()}if(v==='player')TALKN.player='Игрок '+pn;
  const w=document.createElement('div');w.className='w talk';w.innerHTML=`<h3 class="talkh">Комментарии · ${TALKN[v]}</h3><p class="note">Чтобы написать, войди через GitHub: твой ник будет виден над комментарием. Читать можно без входа.</p>`;
  const sc=document.createElement('script');sc.src='https://utteranc.es/client.js';sc.async=true;sc.crossOrigin='anonymous';sc.setAttribute('repo','arthurgerman533-tech/minecraft');sc.setAttribute('issue-term','PaxVanila HOI4 · '+TALKN[v]);sc.setAttribute('label','hoi4-комментарии');sc.setAttribute('theme','github-dark');w.appendChild(sc);if(v==='player')w.dataset.p=pn;sec.appendChild(w)}
@@ -878,6 +895,46 @@ function renderRules(){const t=S.rules||'';let h='',inl=false;
   if(l.startsWith('## '))h+=`<h3>${esc(l.slice(3))}</h3>`;else if(l)h+=`<p>${esc(l)}</p>`}
  if(inl)h+='</ul>';$('rulesView').innerHTML=h||'<p class="note">Правила пока не написаны.</p>';if(document.activeElement!==$('rulesEd'))$('rulesEd').value=t}
 $('rulesSave').addEventListener('click',()=>{S.rules=$('rulesEd').value;save();toast('Правила сохранены')});
+
+/* ---------- mini game «Фронт» ---------- */
+const DU={st:null};const DSEC=['Север','Центр','Юг'];const DCOL=['#7b6f5c','#9a1d24'];const DNAME=['Германия','СССР'];const DCAP=['Берлин','Москва'];
+const duSk=n=>{const p=P(n);return p?.skills||{}};
+function duBonus(n){const k=duSk(n);return {div:10+((k.macro??0)>=7?1:0)+((k.iq??0)>=8?1:0),tie:(k.micro??5)+(k.team??5)/10,air:(k.iq??0)>=7}}
+function duSetup(){const opts=`<option value="">гость</option>`+S.players.map(p=>`<option value="${esc(p.nick)}">${esc(p.nick)}</option>`).join('');
+ $('duelBox').innerHTML=`<div class="du-set">${[0,1].map(i=>`<div><div class="du-side"><span class="du-dot" style="background:${DCOL[i]}"></span>${DNAME[i]}</div><label class="f" for="du_p${i}">Игрок</label><select id="du_p${i}">${opts}</select><input id="du_n${i}" placeholder="или впиши ник" style="width:100%;margin-top:6px"></div>`).join('')}
+ <div><label class="f" for="du_mode">Режим</label><select id="du_mode"><option value="hot">Вдвоём на одном устройстве</option><option value="ai">Против компьютера (ты за Германию)</option></select><p class="note" style="margin-top:8px">Бонусы из навыков: макро 7+ даёт +1 дивизию в ход, IQ 8+ ещё +1, микро и командная игра решают ничьи на участке.</p><button class="pri" id="du_go" style="margin-top:6px">В бой</button></div></div>
+ <div class="du-score" id="du_hist"></div>`;
+ if(S.players[0])$('du_p0').value=S.players[0].nick;if(S.players[2])$('du_p1').value=S.players[2].nick;
+ $('du_mode').addEventListener('change',()=>{const ai=$('du_mode').value==='ai';$('du_p1').disabled=ai;$('du_n1').disabled=ai});
+ $('du_go').addEventListener('click',()=>{const ai=$('du_mode').value==='ai';const nm=i=>$('du_n'+i).value.trim()||$('du_p'+i).value||('Гость '+(i+1));
+  const names=[nm(0),ai?'Компьютер':nm(1)];DU.st={names,ai,pos:0,round:1,turn:0,alloc:[null,null],log:[],b:[duBonus(names[0]),duBonus(names[1])]};duTurn()});
+ duHist()}
+function duHist(){let h=[];try{h=JSON.parse(localStorage.getItem('pvduel')||'[]')}catch{}const e=$('du_hist');if(e)e.innerHTML=h.length?'<b>Последние бои на этом устройстве:</b> '+h.slice(-6).reverse().map(x=>`${esc(x.w)} победил ${esc(x.l)} (${x.r} ход.)`).join(' · '):''}
+function duFront(){const st=DU.st;let cells='';for(let i=-4;i<=4;i++){const own=i<st.pos?0:i>st.pos?1:null;cells+=`<div style="background:${own==null?'linear-gradient(90deg,'+DCOL[0]+','+DCOL[1]+')':DCOL[own]}">${i===st.pos?'⚔':''}</div>`}
+ return `<div class="du-caps"><span>★ ${DCAP[0]} · ${esc(st.names[0])}</span><span>ход ${st.round} из 12</span><span>${esc(st.names[1])} · ${DCAP[1]} ★</span></div><div class="du-front">${cells}</div>`}
+function duTurn(){const st=DU.st,i=st.turn;
+ if(i===1&&st.ai){const n=st.b[1].div,a=[0,0,0];for(let k=0;k<n;k++){const w=[1+Math.random()*2,1.5+Math.random()*2,1+Math.random()*2];const r=Math.random()*(w[0]+w[1]+w[2]);a[r<w[0]?0:r<w[0]+w[1]?1:2]++}st.alloc[1]=a;return duResolve()}
+ if(!st.ai&&i===1&&!st.ready){$('duelBox').innerHTML=duFront()+`<div class="du-cover"><h3>Передай устройство: ${esc(st.names[1])}</h3><p class="note">${esc(st.names[0])}, не подглядывай.</p><button class="pri" id="du_ok">Я ${esc(st.names[1])}, показать</button></div>`;$('du_ok').addEventListener('click',()=>{st.ready=true;duTurn()});return}
+ st.ready=false;const n=st.b[i].div,a=[0,0,0];
+ const draw=()=>{const left=n-a[0]-a[1]-a[2];$('duelBox').innerHTML=duFront()+`<h3 style="margin:10px 0 0"><span class="du-dot" style="background:${DCOL[i]}"></span> ${esc(st.names[i])} (${DNAME[i]}): осталось ${left} из ${n} дивизий</h3>
+  <div class="du-alloc">${DSEC.map((sname,k)=>`<div><span>${sname}</span><b>${a[k]}</b><button data-k="${k}" data-d="-1" aria-label="Убрать дивизию">−</button><button data-k="${k}" data-d="1" aria-label="Добавить дивизию">+</button></div>`).join('')}</div>
+  <div class="bar"><button id="du_rand">Раскидать случайно</button><button class="pri" id="du_done" ${left?'disabled':''}>${left?'Раскидай все дивизии':'Готово'}</button></div><div class="du-log">${st.log.slice(-5).reverse().join('<br>')}</div>`;
+  $('duelBox').querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k,d=+b.dataset.d,l=n-a[0]-a[1]-a[2];if(d>0&&l>0)a[k]++;if(d<0&&a[k]>0)a[k]--;draw()}));
+  $('du_rand').addEventListener('click',()=>{a[0]=a[1]=a[2]=0;for(let k=0;k<n;k++)a[Math.floor(Math.random()*3)]++;draw()});
+  $('du_done').addEventListener('click',()=>{if(n-a[0]-a[1]-a[2])return;st.alloc[i]=[...a];if(i===0){st.turn=1;duTurn()}else duResolve()})};
+ draw()}
+function duResolve(){const st=DU.st,[A,B]=st.alloc;let wa=0,wb=0;const res=DSEC.map((sn,k)=>{let w=A[k]>B[k]?0:B[k]>A[k]?1:(st.b[0].tie>st.b[1].tie?0:st.b[1].tie>st.b[0].tie?1:-1);if(w===0)wa++;if(w===1)wb++;return w});
+ const push=wa-wb;st.pos=Math.max(-4,Math.min(4,st.pos+push));
+ const msg=push>0?`${esc(st.names[0])} прорвал фронт на ${push}`:push<0?`${esc(st.names[1])} прорвал фронт на ${-push}`:'Фронт устоял';
+ st.log.push(`Ход ${st.round}: ${DSEC.map((sn,k)=>`${sn} ${A[k]}:${B[k]}`).join(', ')}. ${msg}.`);
+ const end=st.pos>=4||st.pos<=-4||st.round>=12;const winner=st.pos>=4?0:st.pos<=-4?1:st.round>=12?(st.pos>0?0:st.pos<0?1:-1):null;
+ $('duelBox').innerHTML=duFront()+`<div class="du-res">${DSEC.map((sn,k)=>`<div><span>${sn}</span><br><b style="color:${res[k]===0?'#c9b48a':res[k]===1?'#e06060':'inherit'}">${A[k]} : ${B[k]}</b><br><span class="note">${res[k]===0?esc(st.names[0]):res[k]===1?esc(st.names[1]):'ничья'}</span></div>`).join('')}</div>
+  <p class="du-big">${msg}</p>${end?`<div class="du-cover"><h3>${winner==null||winner<0?'Ничья! Фронт замер.':`Победа: ${esc(st.names[winner])} (${DNAME[winner]})`}</h3><p class="note">${winner>=0&&(st.pos>=4||st.pos<=-4)?'Войска вошли в '+DCAP[1-winner]+'.':'12 ходов прошло, победа по положению фронта.'}</p><div class="bar" style="justify-content:center"><button class="pri" id="du_again">Ещё раз</button><button id="du_new">Другие игроки</button></div></div>`:`<div class="bar"><button class="pri" id="du_next">Следующий ход</button></div>`}
+  <div class="du-log">${st.log.slice(-6).reverse().join('<br>')}</div>`;
+ if(end){if(winner>=0){try{const h=JSON.parse(localStorage.getItem('pvduel')||'[]');h.push({w:st.names[winner],l:st.names[1-winner],r:st.round});localStorage.setItem('pvduel',JSON.stringify(h.slice(-30)))}catch{}}
+  $('du_again').addEventListener('click',()=>{DU.st={...st,pos:0,round:1,turn:0,alloc:[null,null],log:[],ready:false};duTurn()});$('du_new').addEventListener('click',duSetup)}
+ else $('du_next').addEventListener('click',()=>{st.round++;st.turn=0;st.alloc=[null,null];duTurn()})}
+duSetup();
 /* ---------- saving ---------- */
 let saveT=null;
 function save(){render();clearTimeout(saveT);saveT=setTimeout(publish,900)}
