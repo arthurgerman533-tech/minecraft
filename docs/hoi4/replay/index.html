@@ -116,8 +116,7 @@ footer{color:var(--mute);font-size:13px;padding-block:24px 40px}
     <button id="play" aria-label="Проиграть таймлапс">▶ Таймлапс</button>
     <button id="zin" aria-label="Приблизить">+</button>
     <button id="zout" aria-label="Отдалить">−</button>
-    <button id="zeu">Европа</button>
-    <button id="zall">Весь мир</button>
+    <button id="zeu">Вся карта</button>
   </div>
 </div>
 
@@ -243,7 +242,7 @@ function renderMap() {
     const c = f.countries[t];
     return c ? `<span><i style="background:${esc(c.rgb)}"></i>${esc(c.name)}: ${esc(u.join(', '))}</span>` : '';
   }).join('');
-  $('legend').innerHTML = items + `<span><i class="front"></i>линия фронта</span>`;
+  $('legend').innerHTML = items + `<span><i class="front"></i>линия фронта</span><span><i style="display:inline-block;width:12px;height:12px;background:repeating-linear-gradient(45deg,#7d0d18 0 3px,#d9c9b5 3px 6px);margin-right:6px;vertical-align:-1px"></i>штриховка: занято врагом (цвет полос = чья земля)</span>`;
 }
 
 function applyView() {
@@ -259,7 +258,7 @@ function fit(region) {
   view.y = (box.height - (y1 - y0) * view.s) / 2 - y0 * view.s;
   applyView();
 }
-const EUROPE = () => [g.mapw * 0.44, g.maph * 0.06, g.mapw * 0.74, g.maph * 0.42];
+const EUROPE = () => [0, 0, g.mapw, g.maph]; // maps are pre-cropped to the fighting area
 function zoom(k, cx, cy) {
   const box = $('mapbox').getBoundingClientRect();
   cx ??= box.width / 2; cy ??= box.height / 2;
@@ -385,7 +384,6 @@ $('play').addEventListener('click', () => {
 $('zin').addEventListener('click', () => zoom(1.4));
 $('zout').addEventListener('click', () => zoom(1 / 1.4));
 $('zeu').addEventListener('click', () => fit(EUROPE()));
-$('zall').addEventListener('click', () => fit([0, 0, g.mapw, g.maph]));
 addEventListener('keydown', e => {
   if (!g || e.target.closest('input,textarea')) return;
   if (e.key === 'ArrowRight' && fi < g.frames.length - 1) { fi++; renderFrame(); }
