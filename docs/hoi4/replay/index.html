@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaxVanila · разбор каток</title>
+<meta name="claude:search" content="Сайт для разбора мультиплеерных каток Hearts of Iron IV на моде PaxVanila Family. Выбираешь катку и дату сейва, смотришь карту контроля с линиями фронта и проигрывают таймлапс по сейвам, игроков с их странами и сравнение заводов, дивизий, техники и потерь. Тёмное оформление с золотыми акцентами, как реплей или пост-матч статистика.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@700&family=Golos+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111214;--band:#17191c;--card:#1d2024;--line:#2c3036;--ink:#ecebe6;--mute:#9a9a94;--gold:#e8b931;--red:#c0392b;--green:#5fb36b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"PT Serif",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}
+h2{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+a{color:var(--gold)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+header{background:var(--band);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.02em;color:var(--mute);font-size:14px}
+.brand b{color:var(--ink)}
+.games{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button[aria-pressed=true]{background:var(--gold);color:#16130a;border-color:var(--gold);font-weight:700}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.hero{padding-block:28px 18px}
+.hero p{color:var(--mute);margin:10px 0 0;max-width:70ch}
+.hero .under{display:block;width:72px;height:3px;background:var(--gold);margin-top:14px}
+.mapbox{position:relative;background:#161b22;border-block:1px solid var(--line);height:min(62vh,620px);overflow:hidden;cursor:grab;touch-action:none}
+.mapbox.drag{cursor:grabbing}
+.mapbox img{position:absolute;left:0;top:0;transform-origin:0 0;image-rendering:auto;user-select:none;-webkit-user-drag:none;max-width:none}
+.mapui{position:absolute;inset:auto 12px 12px auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#map2{opacity:0;pointer-events:none}
+#map2.show{opacity:1;transition:opacity .9s}
+#play[aria-pressed=true]{background:var(--gold);color:#16130a}
+.stamp{position:absolute;right:16px;top:12px;font-family:"PT Serif",Georgia,serif;font-size:clamp(22px,4vw,40px);color:#fff;text-shadow:0 2px 12px #000;pointer-events:none}
+.mapui button{background:rgba(17,18,20,.85);min-width:44px;padding:0 12px}
+.datebar{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 24px)}
+.datebar button{background:rgba(17,18,20,.85)}
+.datebar button[aria-pressed=true]{background:var(--gold);color:#16130a}
+.legend{position:absolute;left:12px;bottom:12px;background:rgba(17,18,20,.85);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:13px;display:flex;gap:14px;flex-wrap:wrap;max-width:calc(100% - 200px)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.legend .front{background:#ffd65c;height:4px;width:18px;vertical-align:3px}
+section{padding:36px 0;border-bottom:1px solid var(--line)}
+section .lead{color:var(--mute);margin:0 0 20px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px}
+.pl .nick{font-family:"PT Serif",Georgia,serif;font-size:24px;line-height:1.1;overflow-wrap:anywhere}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.tag i{width:14px;height:14px;border-radius:3px;flex:none;border:1px solid rgba(255,255,255,.15)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kpi{background:var(--bg);border-radius:6px;padding:8px}
+.kpi b{display:block;font-size:18px;line-height:1.2;white-space:nowrap}
+.kpi .d{display:block;margin:2px 0 0;font-size:12px}
+.kpi span{font-size:13px;color:var(--mute)}
+.up,.kpi .d.up{color:var(--green)}.down,.kpi .d.down{color:var(--red)}
+.d{font-size:13px;margin-left:4px}
+.metric{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 90px;gap:12px;align-items:center;font-size:15px}
+.bar .nm{display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bar .nm i{width:12px;height:12px;border-radius:2px;flex:none}
+.bar .nm em{font-style:normal;color:var(--gold);font-size:13px}
+.track{height:22px;background:var(--card);border-radius:4px;overflow:hidden}
+.fill{height:100%;border-radius:4px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mute);font-weight:500;font-size:13px}
+th:first-child,td:first-child{text-align:left}
+td.name i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;vertical-align:-1px}
+tr.me td{background:rgba(232,185,49,.07)}
+.allies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.ally{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.ally h3{margin:0 0 4px;font-size:19px}
+.ally .mem{color:var(--mute);font-size:14px;margin-bottom:10px}
+.wars{display:grid;gap:8px}
+.war{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.war .r{text-align:right}
+.war small{display:block;color:var(--mute);font-size:13px}
+.chart{width:100%;height:280px;display:block;margin-top:26px}
+.chart text{fill:var(--mute);font-size:12px;font-family:inherit}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.step b{display:block;color:var(--gold);margin-bottom:6px}
+footer{color:var(--mute);font-size:13px;padding-block:24px 40px}
+@media(max-width:600px){table{font-size:13px}.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}.bar{grid-template-columns:minmax(0,120px) minmax(0,1fr) 70px}.legend{display:none}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .4s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand"><b>PaxVanila Family</b> · Hearts of Iron IV · разбор каток</div>
+    <div class="games" id="games" role="group" aria-label="Катка"></div>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <h1 id="title">Загружаю катку…</h1>
+  <p id="sub"></p>
+  <span class="under"></span>
+</div>
+
+<div class="mapbox" id="mapbox" aria-label="Карта контроля">
+  <img id="map" alt="Карта контроля на выбранную дату">
+  <img id="map2" alt="" aria-hidden="true">
+  <div class="stamp" id="stamp"></div>
+  <div class="datebar" id="dates" role="group" aria-label="Дата сейва"></div>
+  <div class="legend" id="legend"></div>
+  <div class="mapui">
+    <button id="play" aria-label="Проиграть таймлапс">▶ Таймлапс</button>
+    <button id="zin" aria-label="Приблизить">+</button>
+    <button id="zout" aria-label="Отдалить">−</button>
+    <button id="zeu">Европа</button>
+    <button id="zall">Весь мир</button>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Игроки</h2>
+    <p class="lead" id="plLead"></p>
+    <div class="players" id="players"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Кто сильнее</h2>
+    <p class="lead">Страны игроков отмечены золотым ником. Справа значение на выбранную дату и изменение с прошлого сейва.</p>
+    <div class="metric" id="metric" role="group" aria-label="Показатель"></div>
+    <div class="bars" id="bars"></div>
+    <svg class="chart" id="chart" role="img" aria-label="Динамика показателя у стран игроков"></svg>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Все цифры</h2>
+    <p class="lead">Заводы, армия, техника и потери на выбранную дату.</p>
+    <div class="scroll"><table id="table"></table></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Альянсы</h2>
+    <p class="lead">Суммы по фракциям на выбранную дату.</p>
+    <div class="allies" id="allies"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Войны и потери</h2>
+    <p class="lead">Потери людей в каждой паре воюющих стран с начала войны, как их считает игра.</p>
+    <div class="wars" id="wars"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Как добавить новую катку</h2>
+    <p class="lead">Для плавного таймлапса нужно много сейвов одной партии. Их собирает маленький скрипт, пока идёт игра.</p>
+    <div class="steps">
+      <div class="step"><b>1. Перед каткой</b>В игре включи автосохранение раз в неделю или чаще. Запусти <code>hoi4-watch.bat</code> из папки hoi4-timelapse-main и не закрывай окно.</div>
+      <div class="step"><b>2. Во время игры</b>Скрипт сам копирует каждый автосейв в <code>%USERPROFILE%\HOI4-Timelapse</code>. Ничего делать не нужно.</div>
+      <div class="step"><b>3. После катки</b>Нажми Ctrl+C в окне скрипта и напиши Claude «разбери катку». Сайт обновится: появится новая катка с картой по каждому сейву.</div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap" id="foot">Данные взяты прямо из сейвов игры парсером проекта hoi4-timelapse (Хронос). Ники игроков читаются из сейва.</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = v => {
+  const a = Math.abs(v);
+  if (a >= 1e6) return (v/1e6).toFixed(a >= 1e7 ? 1 : 2).replace('.', ',') + ' млн';
+  if (a >= 1e4) return Math.round(v/1e3) + ' тыс';
+  return Math.round(v).toLocaleString('ru-RU');
+};
+const METRICS = [
+  ['military', 'Военные заводы'], ['civilian', 'Гражданские заводы'], ['dockyards', 'Верфи'],
+  ['divisions', 'Дивизии'], ['soldiers', 'Солдаты'], ['tanks', 'Танки'], ['planes', 'Самолёты'],
+  ['ships', 'Корабли'], ['war_casualties', 'Потери людей']
+];
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const date = s => { const [y, m, d] = s.split(' ')[0].split('-').map(Number); return `${d} ${MONTHS[m-1]} ${y}`; };
+
+let games = [], g = null, fi = 0, metric = 'military';
+const view = {s: 1, x: 0, y: 0};
+
+function playerOf(frame) {
+  const m = {};
+  for (const [tag, users] of Object.entries(frame.lobby)) m[tag] = users;
+  return m;
+}
+
+function delta(cur, prev, bad) {
+  if (prev == null) return '';
+  const d = cur - prev;
+  if (Math.abs(d) < 0.5) return '';
+  return `<span class="d ${(d > 0) !== !!bad ? 'up' : 'down'}">${d > 0 ? '+' : '−'}${fmt(Math.abs(d))}</span>`;
+}
+
+function renderGames() {
+  $('games').innerHTML = games.map((x, i) => `<button aria-pressed="${x === g}" data-i="${i}">${esc(x.title)}</button>`).join('');
+}
+
+function renderDates() {
+  $('dates').innerHTML = g.frames.map((f, i) => `<button aria-pressed="${i === fi}" data-i="${i}">${esc(date(f.date))}</button>`).join('');
+}
+
+function renderHead() {
+  const f0 = g.frames[0], fl = g.frames[g.frames.length - 1];
+  const n = Object.keys(g.players).length;
+  $('title').textContent = g.title;
+  $('sub').textContent = `${date(f0.date)} — ${date(fl.date)} · ${g.frames.length} сейв(а) · ${n} игрок(а) · ${g.version}`;
+}
+
+function renderMap() {
+  const f = g.frames[fi];
+  const img = $('map'), top = $('map2');
+  for (const im of [img, top]) { im.width = g.mapw; im.height = g.maph; }
+  const src = 'maps/' + f.map;
+  if (img.getAttribute('src') && img.getAttribute('src') !== src) {
+    top.classList.remove('show'); top.src = src;
+    top.onload = () => { requestAnimationFrame(() => top.classList.add('show')); };
+    clearTimeout(renderMap.t);
+    renderMap.t = setTimeout(() => { img.src = src; top.classList.remove('show'); }, 950);
+  } else img.src = src;
+  $('stamp').textContent = date(f.date);
+  const pl = playerOf(f);
+  const items = Object.entries(pl).map(([t, u]) => {
+    const c = f.countries[t];
+    return c ? `<span><i style="background:${esc(c.rgb)}"></i>${esc(c.name)}: ${esc(u.join(', '))}</span>` : '';
+  }).join('');
+  $('legend').innerHTML = items + `<span><i class="front"></i>линия фронта</span>`;
+}
+
+function applyView() {
+  const t = `translate(${view.x}px,${view.y}px) scale(${view.s})`;
+  $('map').style.transform = t; $('map2').style.transform = t;
+}
+function fit(region) {
+  const box = $('mapbox').getBoundingClientRect();
+  // region in map px: [x0,y0,x1,y1]
+  const [x0, y0, x1, y1] = region;
+  view.s = Math.min(box.width / (x1 - x0), box.height / (y1 - y0));
+  view.x = (box.width - (x1 - x0) * view.s) / 2 - x0 * view.s;
+  view.y = (box.height - (y1 - y0) * view.s) / 2 - y0 * view.s;
+  applyView();
+}
+const EUROPE = () => [g.mapw * 0.44, g.maph * 0.06, g.mapw * 0.74, g.maph * 0.42];
+function zoom(k, cx, cy) {
+  const box = $('mapbox').getBoundingClientRect();
+  cx ??= box.width / 2; cy ??= box.height / 2;
+  const s = Math.max(0.2, Math.min(8, view.s * k));
+  view.x = cx - (cx - view.x) * (s / view.s);
+  view.y = cy - (cy - view.y) * (s / view.s);
+  view.s = s; applyView();
+}
+
+function renderPlayers() {
+  const f = g.frames[fi], p = g.frames[fi - 1];
+  const pl = playerOf(f);
+  $('plLead').textContent = `Кто за кого играл на ${date(f.date)}. Цифры на эту дату, зелёным и красным изменение с прошлого сейва.`;
+  $('players').innerHTML = Object.entries(pl).map(([t, users]) => {
+    const c = f.countries[t] || {name: t, rgb: '#777'};
+    const pc = p && p.countries[t];
+    const fac = f.factions.find(x => x.members.includes(t));
+    const k = (key, label) => `<div class="kpi"><b>${fmt(c[key] ?? 0)}${pc ? delta(c[key], pc[key], key === 'war_casualties') : ''}</b><span>${label}</span></div>`;
+    return `<article class="pl">
+      <div class="nick">${users.map(esc).join(' + ')}</div>
+      <div class="tag"><i style="background:${esc(c.rgb)}"></i>${esc(c.name)} · ${esc(t)}${fac ? ' · ' + esc(fac.name) : ''}</div>
+      <div class="kpis">${k('military', 'воен. заводы')}${k('civilian', 'гражд. заводы')}${k('divisions', 'дивизии')}${k('soldiers', 'солдаты')}${k('tanks', 'танки')}${k('war_casualties', 'потери')}</div>
+    </article>`;
+  }).join('') || '<p class="lead">В этом сейве нет данных о лобби.</p>';
+}
+
+function rows() {
+  const f = g.frames[fi];
+  const pl = playerOf(f);
+  return Object.entries(f.countries).map(([t, c]) => ({t, c, users: pl[t] || []}))
+    .sort((a, b) => (b.users.length > 0) - (a.users.length > 0) || (b.c.military + b.c.civilian) - (a.c.military + a.c.civilian));
+}
+
+function renderMetric() {
+  $('metric').innerHTML = METRICS.map(([k, l]) => `<button aria-pressed="${k === metric}" data-k="${k}">${l}</button>`).join('');
+  const f = g.frames[fi], p = g.frames[fi - 1];
+  const list = rows().filter(r => r.c[metric] > 0).sort((a, b) => b.c[metric] - a.c[metric]).slice(0, 14);
+  const max = Math.max(1, ...list.map(r => r.c[metric]));
+  $('bars').innerHTML = list.map(r => {
+    const pc = p && p.countries[r.t];
+    return `<div class="bar"><div class="nm"><i style="background:${esc(r.c.rgb)}"></i>${esc(r.c.name)}${r.users.length ? ` <em>${esc(r.users.join(', '))}</em>` : ''}</div>
+      <div class="track"><div class="fill" style="width:${(r.c[metric] / max * 100).toFixed(1)}%;background:${esc(r.c.rgb)}"></div></div>
+      <div class="v">${fmt(r.c[metric])}${pc ? delta(r.c[metric], pc[metric], metric === 'war_casualties') : ''}</div></div>`;
+  }).join('');
+}
+
+function renderTable() {
+  const cols = METRICS;
+  $('table').innerHTML = `<thead><tr><th>Страна</th>${cols.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>` +
+    rows().map(r => `<tr class="${r.users.length ? 'me' : ''}"><td class="name"><i style="background:${esc(r.c.rgb)}"></i>${esc(r.c.name)}${r.users.length ? ` · <span style="color:var(--gold)">${esc(r.users.join(', '))}</span>` : ''}</td>${cols.map(([k]) => `<td>${fmt(r.c[k] ?? 0)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+}
+
+function renderAllies() {
+  const f = g.frames[fi];
+  const name = t => (f.countries[t] && f.countries[t].name) || t;
+  const facs = f.factions.filter(x => x.members.length);
+  const keys = [['military', 'Военные заводы'], ['divisions', 'Дивизии'], ['tanks', 'Танки'], ['planes', 'Самолёты']];
+  const max = Object.fromEntries(keys.map(([k]) => [k, Math.max(1, ...facs.map(x => x[k] || 0))]));
+  $('allies').innerHTML = facs.map(x => `<div class="ally"><h3>${esc(x.name)}</h3><div class="mem">${x.members.map(name).map(esc).join(', ')}</div>
+    <div class="bars">${keys.map(([k, l]) => `<div class="bar" style="grid-template-columns:minmax(0,120px) minmax(0,1fr) 70px"><div class="nm">${l}</div><div class="track"><div class="fill" style="width:${((x[k] || 0) / max[k] * 100).toFixed(1)}%;background:var(--gold)"></div></div><div class="v">${fmt(x[k] || 0)}</div></div>`).join('')}</div></div>`).join('');
+}
+
+function renderWars() {
+  const f = g.frames[fi];
+  const c = t => f.countries[t] || {name: t, rgb: '#777'};
+  const ws = f.wars.filter(w => w.la + w.lb > 0).sort((a, b) => (b.la + b.lb) - (a.la + a.lb)).slice(0, 12);
+  $('wars').innerHTML = ws.map(w => `<div class="war"><div><b>${esc(c(w.a).name)}</b><small>потери ${fmt(w.la)}</small></div><div style="color:var(--gold)">против</div><div class="r"><b>${esc(c(w.b).name)}</b><small>потери ${fmt(w.lb)}</small></div></div>`).join('') || '<p class="lead">На эту дату боевых потерь нет.</p>';
+}
+
+function renderChart() {
+  const svg = $('chart');
+  const W = svg.clientWidth || 800, H = 280, L = 56, R = 140, T = 16, B = 28;
+  const fr = g.frames;
+  const tags = [...new Set(fr.flatMap(f => Object.keys(f.lobby)))];
+  if (fr.length < 2 || !tags.length) { svg.style.display = 'none'; return; }
+  svg.style.display = '';
+  const val = (f, t) => (f.countries[t] || {})[metric] ?? null;
+  const max = Math.max(1, ...fr.flatMap(f => tags.map(t => val(f, t) || 0)));
+  const t0 = Date.parse(fr[0].date.replace(' ', 'T')), t1 = Date.parse(fr[fr.length - 1].date.replace(' ', 'T'));
+  const X = f => L + (Date.parse(f.date.replace(' ', 'T')) - t0) / Math.max(1, t1 - t0) * (W - L - R);
+  const Y = v => T + (1 - v / max) * (H - T - B);
+  let out = `<line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="#2c3036"/>`;
+  for (const k of [0.5, 1]) out += `<line x1="${L}" x2="${W - R}" y1="${Y(max * k)}" y2="${Y(max * k)}" stroke="#2c3036" stroke-dasharray="3 4"/><text x="${L - 8}" y="${Y(max * k) + 4}" text-anchor="end">${esc(fmt(max * k))}</text>`;
+  fr.forEach((f, i) => { out += `<text x="${X(f)}" y="${H - 8}" text-anchor="${i ? (i === fr.length - 1 ? 'end' : 'middle') : 'start'}">${esc(date(f.date))}</text>`; });
+  const last = fr[fr.length - 1];
+  for (const t of tags) {
+    const c = (last.countries[t] || fr.find(f => f.countries[t]).countries[t]);
+    const pts = fr.filter(f => val(f, t) != null).map(f => [X(f), Y(val(f, t))]);
+    out += `<polyline fill="none" stroke="${esc(c.rgb)}" stroke-width="3" points="${pts.map(p => p.join(',')).join(' ')}"/>`;
+    out += pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="${esc(c.rgb)}"/>`).join('');
+    const e = pts[pts.length - 1];
+    out += `<text x="${e[0] + 10}" y="${e[1] + 4}" style="fill:var(--ink)">${esc(c.name)}</text>`;
+  }
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = out;
+}
+
+function renderFrame() {
+  renderDates(); renderMap(); renderPlayers(); renderMetric(); renderTable(); renderAllies(); renderWars();
+}
+function selectGame(i) {
+  stop();
+  g = games[i];
+  g.frames.forEach(f => { new Image().src = 'maps/' + f.map; }); fi = g.frames.length - 1;
+  renderGames(); renderHead(); renderFrame(); renderChart();
+  requestAnimationFrame(() => fit(EUROPE()));
+}
+
+$('games').addEventListener('click', e => { const b = e.target.closest('button'); if (b) selectGame(+b.dataset.i); });
+$('dates').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { stop(); fi = +b.dataset.i; renderFrame(); } });
+$('metric').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { metric = b.dataset.k; renderMetric(); renderChart(); } });
+let timer = null;
+function stop() { clearInterval(timer); timer = null; $('play').setAttribute('aria-pressed', 'false'); $('play').textContent = '▶ Таймлапс'; }
+$('play').addEventListener('click', () => {
+  if (timer) return stop();
+  if (fi >= g.frames.length - 1) { fi = 0; renderFrame(); }
+  $('play').setAttribute('aria-pressed', 'true'); $('play').textContent = '❚❚ Пауза';
+  timer = setInterval(() => {
+    if (fi >= g.frames.length - 1) return stop();
+    fi++; renderFrame();
+  }, 2200);
+});
+$('zin').addEventListener('click', () => zoom(1.4));
+$('zout').addEventListener('click', () => zoom(1 / 1.4));
+$('zeu').addEventListener('click', () => fit(EUROPE()));
+$('zall').addEventListener('click', () => fit([0, 0, g.mapw, g.maph]));
+addEventListener('keydown', e => {
+  if (!g || e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight' && fi < g.frames.length - 1) { fi++; renderFrame(); }
+  if (e.key === 'ArrowLeft' && fi > 0) { fi--; renderFrame(); }
+});
+const box = $('mapbox');
+box.addEventListener('wheel', e => { e.preventDefault(); const r = box.getBoundingClientRect(); zoom(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top); }, {passive: false});
+const pts = new Map(); let last = null, pinch = 0;
+box.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; box.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); box.classList.add('drag'); last = [e.clientX, e.clientY]; });
+box.addEventListener('pointermove', e => {
+  if (!pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 2) {
+    const [a, b] = [...pts.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) { const r = box.getBoundingClientRect(); zoom(d / pinch, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); }
+    pinch = d; return;
+  }
+  view.x += e.clientX - last[0]; view.y += e.clientY - last[1]; last = [e.clientX, e.clientY]; applyView();
+});
+const up = e => { pts.delete(e.pointerId); pinch = 0; if (!pts.size) box.classList.remove('drag'); else last = [...pts.values()][0]; };
+box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+let lastW = 0;
+const ro = new ResizeObserver(() => { const w = box.clientWidth; if (g && w !== lastW) { lastW = w; fit(EUROPE()); renderChart(); } }); ro.observe(box);
+
+fetch('games.json').then(r => r.json()).then(d => { games = d; selectGame(0); })
+  .catch(() => { $('title').textContent = 'Не удалось загрузить данные каток'; });
+}
+</script>
+</body>
+</html>

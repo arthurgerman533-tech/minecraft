@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaxVanila · итоги каток и тир-лист</title>
+<meta name="claude:search" content="Сайт сервера Hearts of Iron IV: тир-лист игроков по оценкам навыков (макро, микро, флот, командная игра, игровой IQ), винрейт каждого игрока по странам, итоги каток по сезонам, рейтинг Elo и балансер команд. Владелец ставит оценки и добавляет итоги каток прямо на странице. Тёмная тема с золотым акцентом.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto+Condensed:wght@400;600;700&family=Unbounded:wght@600;800&family=Manrope:wght@400;700;800&family=Russo+One&family=IBM+Plex+Sans:wght@400;700&family=PT+Serif:wght@700&family=PT+Sans:wght@400;700&family=Lora:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--hf:Oswald,"Arial Narrow",sans-serif;--bf:"Roboto Condensed",system-ui,sans-serif;--tS:#e0a84a;--tA:#c98a4b;--tB:#a9b86f;--tC:#86a69a;--tD:#9c917b;--tQ:#4d4f42;--tink:#1a1c16;--hdr:radial-gradient(70% 160% at 50% -40%,#e0a84a33,transparent 70%),#1f221a;--navbg:#1a1c16f2;--bg:#1a1c16;--bg2:#24271e;--bg3:#30342a;--ink:#efe7d2;--mute:#aba48c;--gold:#e0a84a;--olive:#9fb06a;--line:#3d4133;--ax:#6f7a5e;--al:#4f86c6;--co:#b8412f;--good:#7fb069}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--bf);overflow-x:clip}
+h1,h2,h3{font-family:var(--hf);line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.02em}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:21px}
+a{color:var(--gold)}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--hdr);border-bottom:1px solid var(--line)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 0 4px}
+.brand{font:700 15px var(--hf);color:var(--gold)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:12px 0 2px;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .w{display:flex;gap:4px;width:100%}
+nav a{flex:none;font:700 15px "Roboto Condensed",sans-serif;padding:10px 14px;color:var(--mute);text-decoration:none;border-bottom:2px solid transparent;min-height:44px}
+nav a:hover{color:var(--ink);border-color:var(--gold)}
+button,.btn{font:700 15px "Roboto Condensed",sans-serif;min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--gold)}
+button.pri{background:var(--gold);color:#fff;border-color:var(--gold)}
+button.sm{min-height:36px;padding:6px 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hero{padding:18px 0 30px}
+.hero p{color:var(--mute);max-width:68ch;margin:10px 0 0}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0 0}
+.note{font-size:14px;color:var(--mute)}
+.ed{color:var(--gold)}
+/* tiers */
+.tiers{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:18px}
+.tier{display:grid;grid-template-columns:104px minmax(0,1fr);border-top:1px solid var(--line);min-height:84px}
+.tier:first-child{border-top:0}
+.tl{display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 34px var(--hf);color:#0b0b10;padding:6px;text-align:center;line-height:1}
+.tl small{font:700 12px "Roboto Condensed",sans-serif;opacity:.8;line-height:1.25;margin-top:4px}
+.tp{display:flex;flex-wrap:wrap;gap:8px;padding:12px;background:var(--bg2);align-content:center}
+.chip{display:flex;align-items:center;gap:10px;padding:5px 14px 5px 5px;border-radius:40px;background:var(--bg3);border:1px solid var(--line);cursor:pointer;min-height:44px;font-weight:700;color:var(--ink)}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--hf);color:#0b0b10}
+.chip .sc{font-size:13px;color:var(--gold)}
+.chip .lock{font-size:11px;color:var(--mute);font-weight:400}
+.empty{color:var(--mute);font-size:14px}
+section{padding:34px 0 50px;display:none}
+section.on{display:block}
+nav a.on{color:var(--ink);border-color:var(--gold)}
+.lead{color:var(--mute);margin:8px 0 20px;max-width:68ch}
+.hd{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end}
+select,input,textarea{font:16px "Roboto Condensed",sans-serif;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.seas{width:auto;min-width:200px}
+/* tables */
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;background:var(--bg2)}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th{color:var(--mute);font-weight:400;font-size:14px;background:var(--bg);cursor:pointer;user-select:none}
+th.on{color:var(--gold)}
+td.n,th.n{text-align:center;font-variant-numeric:tabular-nums}
+td.name{font-weight:700;cursor:pointer}
+td.name:hover{color:var(--gold)}
+.desc{white-space:normal;min-width:220px;color:var(--mute);font-size:14px}
+.cell{display:inline-block;min-width:52px;padding:2px 6px;border-radius:6px;font-weight:700;font-size:14px}
+.big{font:700 18px var(--hf);color:var(--gold)}
+/* games */
+.games{display:grid;gap:14px}
+.game{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.gh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}
+.gm{color:var(--mute);font-size:14px}
+.res{margin:10px 0 12px;font-size:17px}
+.res b{color:var(--gold)}
+.res.none{color:var(--mute);font-size:15px}
+.sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.side{border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:10px;padding:10px 14px;background:var(--bg)}
+.side.win{border-color:var(--gold);border-left-color:var(--c)}
+.side h4{margin:0 0 6px;font:700 17px var(--hf);display:flex;justify-content:space-between;gap:8px}
+.side h4 span{font:700 12px "Roboto Condensed",sans-serif;color:var(--gold)}
+.side ul{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px}
+.side li{background:var(--bg3);border-radius:20px;padding:2px 10px;font-size:14px}
+.side li.mvp{outline:1px solid var(--gold)}
+.side li i{font-style:normal;color:var(--mute)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--mute);margin-top:8px}
+.stats b{color:var(--ink);font-size:15px}
+.gnote{margin:10px 0 0}
+.gact{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+/* season stats */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin-bottom:22px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font:700 34px var(--hf);color:var(--gold);line-height:1.1}
+.kpi span{color:var(--mute);font-size:14px}
+.srow{display:grid;grid-template-columns:150px minmax(0,1fr) 60px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.stack{display:flex;height:26px;border-radius:6px;overflow:hidden;background:var(--bg3)}
+.stack i{display:flex;align-items:center;justify-content:center;font:700 12px "Roboto Condensed";font-style:normal;color:#fff;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:6px;vertical-align:-1px}
+.calcw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px 18px;margin-bottom:10px}
+.calcw label{display:block;font-size:14px;color:var(--mute)}
+.calcw b{color:var(--gold);float:right}
+.calcw input[type=range]{width:100%;min-height:36px;padding:0;accent-color:var(--gold);background:none;border:0}
+.meter{display:inline-flex;align-items:center;gap:8px}.meter i{display:block;width:80px;height:8px;border-radius:4px;background:var(--bg3);overflow:hidden}.meter i s{display:block;height:100%;background:var(--gold)}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.pc{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;position:relative;overflow:hidden;text-align:left;color:var(--ink);font:inherit;display:block;width:100%}
+.pc:hover{border-color:var(--gold)}
+.pc::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c)}
+.pc .ph{display:flex;gap:12px;align-items:center}
+.pc .av{width:48px;height:48px;font-size:20px}
+.pc .nm{font:700 18px/1.2 var(--hf);overflow-wrap:anywhere}
+.pc .rl{font-size:13px;color:var(--mute)}
+.pc .tb{margin-left:auto;font:800 26px var(--hf);color:#0b0b10;background:var(--c);border-radius:10px;min-width:46px;height:46px;display:grid;place-items:center}
+.pc .rt{display:flex;align-items:baseline;gap:8px;margin:14px 0 6px}
+.pc .rt b{font:800 40px/1 var(--hf);color:var(--gold)}
+.pc .rt span{color:var(--mute);font-size:13px}
+.pc .sk{grid-template-columns:110px minmax(0,1fr) 34px;margin:4px 0;font-size:14px}
+.pc .kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px;text-align:center}
+.pc .kv div{background:var(--bg3);border-radius:10px;padding:6px 2px;font-size:12px;color:var(--mute)}
+.pc .kv b{display:block;color:var(--ink);font-size:16px}
+.skc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:24px}
+.skc h3{margin-bottom:4px}
+.ksl{display:grid;grid-template-columns:130px minmax(0,1fr) 46px;gap:10px;align-items:center;margin-top:10px}
+.ksl input{padding:0;min-height:36px;border:0;background:none;accent-color:var(--gold)}
+.ksl b{font:800 18px var(--hf);text-align:right}
+.skr{display:flex;flex-direction:column;gap:14px;justify-content:center}
+.skbig{display:flex;gap:16px;align-items:center}
+.skbig>b{font:800 64px/1 var(--hf);color:#0b0b10;background:var(--c,#3a3a4a);border-radius:18px;width:110px;height:110px;display:grid;place-items:center;flex:none}
+.skbig strong{display:block;font:800 44px/1.1 var(--hf);color:var(--gold)}
+.skbig span{display:block}
+@media(max-width:700px){.skbig strong{font-size:32px}.skbig>b{width:84px;height:84px;font-size:48px}.skc{grid-template-columns:minmax(0,1fr);padding:16px}.ksl{grid-template-columns:96px minmax(0,1fr) 40px}}
+.ai{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px}
+.aih{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.aih h3{margin:0 auto 0 0}
+.aiv{background:var(--bg3);border-radius:12px;padding:14px 16px;margin-top:10px}
+.aiv p{margin:0 0 10px}.aiv ul{margin:4px 0 10px;padding-left:20px}
+.aisk{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.aisk span{background:var(--bg2);border-radius:8px;padding:4px 10px;font-size:14px}.aisk b{color:var(--gold)}
+.ai-only,.xls-only{display:none!important}.has-dl .xls-only{display:flex!important}.has-ai .ai-only{display:flex!important}
+.gai .aiv{margin-top:12px}
+.aig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px;margin:8px 0}
+.aig div{background:var(--bg2);border-radius:10px;padding:8px 12px;font-size:14px}.aig b{color:var(--gold);float:right}
+.aiall{display:grid;gap:10px;margin-top:10px}
+/* balancer */
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.pick label{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:30px;padding:6px 14px;cursor:pointer;min-height:44px;font-weight:700}
+.pick input{width:18px;height:18px;min-height:0}
+.pick label:has(input:checked){border-color:var(--gold);background:var(--bg3)}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.team{background:var(--bg2);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:14px 16px}
+.team h3{display:flex;justify-content:space-between}
+.team h3 span{color:var(--gold)}
+.team ol{margin:8px 0 0;padding-left:22px}
+/* dialog */
+.dlg{position:fixed;inset:0;background:#000b;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;z-index:9}
+.dlg.open{display:flex}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:22px;width:min(720px,100%)}
+.box h3{margin-bottom:6px;font-size:26px}
+label.f{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 12px}
+.g5{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));gap:0 10px}
+.sk{display:grid;grid-template-columns:130px minmax(0,1fr) 44px;gap:10px;align-items:center;margin:6px 0}
+.sk .tr{height:10px;background:var(--bg3);border-radius:5px;overflow:hidden}
+.sk .tr i{display:block;height:100%;background:var(--gold)}
+.sk b{text-align:right}
+.sideed{border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:10px;padding:4px 12px 12px;margin-top:12px}
+.prow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto 44px;gap:8px;margin-top:8px;align-items:center}
+.gen{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}.gen input{width:18px;height:18px;min-height:0}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.prof h4{font:700 17px var(--hf);margin:18px 0 6px}
+.cs{display:flex;flex-wrap:wrap;gap:6px}
+.cs span{background:var(--bg3);border-radius:8px;padding:4px 10px;font-size:14px}
+.cs b{color:var(--gold)}
+footer{padding:28px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:#fff;padding:10px 18px;border-radius:8px;font-weight:700;display:none;z-index:10}
+.edit-only{display:none}.edit-on .edit-only{display:revert}
+.edit-on .gact.edit-only,.edit-on .bar.edit-only{display:flex}
+
+/* штаб, уютный */
+html[data-skin=hq] body{background:radial-gradient(90% 60% at 50% 0%,#2a2c1f 0%,transparent 70%),repeating-linear-gradient(0deg,transparent 0 31px,#ffffff06 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,#ffffff06 31px 32px),var(--bg)}
+html[data-skin=hq] h1,html[data-skin=hq] h2,html[data-skin=hq] h3,html[data-skin=hq] .brand,html[data-skin=hq] nav a,html[data-skin=hq] .tl,html[data-skin=hq] .tb,html[data-skin=hq] .big,html[data-skin=hq] .kpi b{text-transform:uppercase;letter-spacing:.03em}
+html[data-skin=hq] h1{letter-spacing:.02em}
+html[data-skin=hq] .brand{color:var(--gold)}
+html[data-skin=hq] nav{background:var(--navbg);backdrop-filter:blur(6px)}
+html[data-skin=hq] nav a{font-family:var(--hf);font-weight:500;letter-spacing:.06em}
+html[data-skin=hq] .tiers{border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #0006,inset 0 1px 0 #ffffff0d}
+html[data-skin=hq] .tier{grid-template-columns:120px minmax(0,1fr);min-height:88px}
+html[data-skin=hq] .tl{font-size:38px;color:#1a1c16;clip-path:polygon(0 0,100% 0,90% 100%,0 100%);padding-right:12px}
+html[data-skin=hq] .tl small{font-weight:600}
+html[data-skin=hq] .tier:last-child .tl{color:#d8d2bf}
+html[data-skin=hq] .tp{background:linear-gradient(90deg,#272a20,#24271e)}
+html[data-skin=hq] .chip{border-radius:8px;background:#30342a;border-color:#474c3c;padding:5px 14px 5px 5px}
+html[data-skin=hq] .chip:hover{border-color:var(--gold)}
+html[data-skin=hq] .chip .av{border-radius:6px}
+html[data-skin=hq] .game,html[data-skin=hq] .scroll,html[data-skin=hq] .kpi,html[data-skin=hq] .team,html[data-skin=hq] .box,html[data-skin=hq] .pc,html[data-skin=hq] .skc{border-radius:10px;box-shadow:0 6px 18px #0005,inset 0 1px 0 #ffffff0a}
+html[data-skin=hq] .pc .tb{border-radius:6px;color:#1a1c16}
+html[data-skin=hq] .skbig>b{border-radius:10px;color:#1a1c16!important}
+html[data-skin=hq] button{border-radius:8px}
+html[data-skin=hq] button.pri{color:#1a1c16;background:var(--gold);border-color:var(--gold)}
+html[data-skin=hq] th{font-family:var(--hf);text-transform:uppercase;letter-spacing:.05em;font-size:13px}
+html[data-skin=hq] .cell{color:#fff}
+html[data-skin=hq] .calcw input[type=range],html[data-skin=hq] .ksl input{accent-color:var(--gold)}
+html[data-skin] nav{background:var(--navbg)}
+.tl,.pc .tb,.skbig>b{color:var(--tink)}
+.tier:last-child .tl{color:var(--ink)}
+/* PaxVanila золото */
+:root[data-skin=gold]{--hf:"PT Serif",Georgia,serif;--bf:"PT Sans",system-ui,sans-serif;--bg:#14120e;--bg2:#1d1a14;--bg3:#29241a;--ink:#efe8d8;--mute:#a69c86;--gold:#E8B931;--line:#3a3426;--tS:#E8B931;--tA:#d9a441;--tB:#bda57a;--tC:#948e80;--tD:#726c60;--tQ:#4a4537;--tink:#16130b;--hdr:radial-gradient(120% 90% at 85% 0%,#3a2d10 0%,#1c1810 45%,#14120e 100%);--navbg:#14120ef2}
+html[data-skin=gold] button.pri{background:var(--gold);color:#1a1506;border-color:var(--gold)}
+html[data-skin=gold] .tier{border-top:1px solid var(--line)}html[data-skin=gold] .tiers{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+/* Киберспорт */
+:root[data-skin=esports]{--hf:Unbounded,system-ui,sans-serif;--bf:Manrope,system-ui,sans-serif;--bg:#0b0b10;--bg2:#15151d;--bg3:#1f1f2b;--ink:#f4f4f8;--mute:#9a9ab0;--gold:#ff3d6e;--line:#2a2a38;--tS:#ff3d6e;--tA:#ff8a3d;--tB:#ffd23d;--tC:#5ee08a;--tD:#4dc3ff;--tQ:#3a3a4a;--tink:#0b0b10;--hdr:radial-gradient(60% 120% at 90% 0%,#ff3d6e2e,transparent),radial-gradient(50% 120% at 8% 0%,#5b4dff2e,transparent),#0b0b10;--navbg:#0b0b10ee}
+html[data-skin=esports] .tiers{display:grid;gap:8px}html[data-skin=esports] .tier{border-radius:14px;overflow:hidden}html[data-skin=esports] .tl{font-size:42px}
+html[data-skin=esports] .chip,html[data-skin=esports] .chip .av{border-radius:12px}html[data-skin=esports] .game,html[data-skin=esports] .pc,html[data-skin=esports] .skc,html[data-skin=esports] .scroll{border-radius:16px}
+html[data-skin=esports] button.pri{background:var(--gold);color:#fff;border-color:var(--gold)}
+/* Агитплакат */
+:root[data-skin=poster]{color-scheme:light;--hf:"Russo One",sans-serif;--bf:"IBM Plex Sans",system-ui,sans-serif;--bg:#efe9dc;--bg2:#fffaf0;--bg3:#e4dccb;--ink:#151515;--mute:#5a554c;--gold:#c8102e;--line:#151515;--tS:#c8102e;--tA:#151515;--tB:#e8b931;--tC:#d9d2c3;--tD:#bdb5a5;--tQ:#fffaf0;--tink:#151515;--hdr:#c8102e;--navbg:#151515}
+html[data-skin=poster] header{color:#fff;border-bottom:6px solid #151515}html[data-skin=poster] .brand{color:#fff}
+html[data-skin=poster] h1,html[data-skin=poster] h2,html[data-skin=poster] h3,html[data-skin=poster] nav a,html[data-skin=poster] .tl{text-transform:uppercase}
+html[data-skin=poster] nav a{color:#efe9dc}html[data-skin=poster] nav a.on{color:#fff}
+html[data-skin=poster] .tier:nth-child(1) .tl,html[data-skin=poster] .tier:nth-child(2) .tl{color:#fff}
+html[data-skin=poster] .tiers,html[data-skin=poster] .game,html[data-skin=poster] .scroll,html[data-skin=poster] .kpi,html[data-skin=poster] .team,html[data-skin=poster] .box,html[data-skin=poster] .pc,html[data-skin=poster] .skc{border:3px solid #151515;border-radius:0;box-shadow:6px 6px 0 #151515}
+html[data-skin=poster] .tier{border-top:3px solid #151515}html[data-skin=poster] .tier:first-child{border-top:0}html[data-skin=poster] .tl{border-right:3px solid #151515}
+html[data-skin=poster] .chip,html[data-skin=poster] .av,html[data-skin=poster] button,html[data-skin=poster] select,html[data-skin=poster] input,html[data-skin=poster] textarea{border-radius:0;border:2px solid #151515}
+html[data-skin=poster] .chip{background:#fff}html[data-skin=poster] th{background:#151515;color:#fff}html[data-skin=poster] select,html[data-skin=poster] input,html[data-skin=poster] textarea{background:#fff}
+html[data-skin=poster] button.pri{background:#c8102e;color:#fff}html[data-skin=poster] header button,html[data-skin=poster] header select{background:#151515;color:#fff;border-color:#151515}
+html[data-skin=poster] .side,html[data-skin=poster] .side li{background:#fff}
+/* Вечер у лампы */
+:root[data-skin=lamp]{--hf:Lora,Georgia,serif;--bf:Nunito,system-ui,sans-serif;--bg:#1d1611;--bg2:#2a2019;--bg3:#382b21;--ink:#f6e9d6;--mute:#c2ab8f;--gold:#f2a65a;--line:#46372a;--tS:#f2a65a;--tA:#e07b5a;--tB:#d9b26f;--tC:#9cb58a;--tD:#a89584;--tQ:#4a3c30;--tink:#2a1d14;--hdr:radial-gradient(55% 140% at 50% -30%,#f2a65a40,transparent 70%),#211912;--navbg:#1d1611f0}
+html[data-skin=lamp] body{background:radial-gradient(70% 50% at 50% 0%,#3a2a1c 0%,transparent 70%),var(--bg)}
+html[data-skin=lamp] .tiers{display:grid;gap:10px}html[data-skin=lamp] .tier{border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 8px 24px #0005}
+html[data-skin=lamp] .tl{font-size:40px}html[data-skin=lamp] .tp{background:linear-gradient(90deg,#2e231b,#2a2019)}
+html[data-skin=lamp] .chip{border-radius:30px;background:#3a2d22;border-color:#55432f}html[data-skin=lamp] .chip .av{border-radius:50%}
+html[data-skin=lamp] .game,html[data-skin=lamp] .scroll,html[data-skin=lamp] .kpi,html[data-skin=lamp] .team,html[data-skin=lamp] .box,html[data-skin=lamp] .pc,html[data-skin=lamp] .skc{border-radius:20px;box-shadow:0 10px 30px #0005,inset 0 1px 0 #ffffff0d}
+html[data-skin=lamp] button{border-radius:30px}html[data-skin=lamp] button.pri{background:var(--gold);color:#2a1d14;border-color:var(--gold)}
+html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
+.skin{width:auto;min-height:40px;padding:6px 10px;font-size:14px}
+.topr{display:flex;gap:8px;align-items:center}
+@media(max-width:600px){.tier{grid-template-columns:70px minmax(0,1fr)}.tl{font-size:26px}.srow{grid-template-columns:96px minmax(0,1fr) 44px;font-size:14px}.sk{grid-template-columns:100px minmax(0,1fr) 40px}table{font-size:14px}th,td{padding:8px}.scroll .name{position:sticky;left:0;background:var(--bg2);z-index:1}}
+</style>
+<script>try{document.documentElement.dataset.skin=localStorage.getItem("pvskin")||"hq"}catch{document.documentElement.dataset.skin="hq"}</script>
+</head>
+<body>
+<header>
+ <div class="w">
+  <div class="top"><div class="brand">PaxVanila · Hearts of Iron IV</div><div class="topr"><select id="skin" class="skin" aria-label="Оформление"><option value="hq">Штаб HOI4</option><option value="lamp">Вечер у лампы</option><option value="gold">PaxVanila золото</option><option value="esports">Киберспорт</option><option value="poster">Агитплакат</option></select><button id="editBtn">Редактировать</button></div></div>
+ </div>
+</header>
+<nav id="tabs"><div class="w"><a href="#tier">Тир-лист</a><a href="#players">Игроки</a><a href="#ratings">Оценки</a><a href="#calc">Калькулятор</a><a href="#winrate">Винрейт</a><a href="#games">Катки</a><a href="#replay">Разбор</a><a href="#seasons">Сезоны</a><a href="#balance">Балансер</a></div></nav>
+
+<section id="tier" class="hero">
+  <div class="w">
+   <h1>Тир-лист игроков</h1>
+   <p>Ранг сам считает калькулятор: оценки ведущего (макро, микро, флот, командная игра, игровой IQ), винрейт, Elo, MVP и активность. Нажми на игрока, чтобы открыть его карточку.</p>
+   <div class="bar edit-only"><button id="addPl">Добавить игрока</button><button id="addGame" class="pri">Добавить итог катки</button><span class="note ed">Режим правки: нажми на игрока, чтобы поставить оценки.</span></div>
+   <div class="tiers" id="tiers"></div>
+  </div>
+</section>
+
+<section id="players"><div class="w">
+ <h2>Характеристики игроков</h2>
+ <p class="lead">Карточка на каждого: рейтинг из калькулятора, пять навыков, винрейт, Elo, MVP и любимая страна. Нажми на карточку, чтобы открыть подробности.</p>
+ <div class="skc" id="skc">
+  <div class="skl">
+   <h3>Калькулятор характеристик</h3>
+   <label class="f" for="kc_p">Игрок</label><select id="kc_p"></select>
+   <div id="kc_sl"></div>
+  </div>
+  <div class="skr">
+   <div class="skbig"><b id="kc_t">?</b><div><span class="note">Итог навыков</span><strong id="kc_v">—</strong><span class="note" id="kc_x"></span></div></div>
+   <div id="kc_cmp" class="note"></div>
+   <div class="bar"><button class="pri" id="kc_save">Сохранить игроку</button><button id="kc_rst">Сбросить</button></div>
+   <p class="note" id="kc_hint"></p>
+  </div>
+  <div class="ai" id="ai" hidden>
+   <div class="aih"><h3>Оценка ИИ</h3><select id="ai_g" class="seas" aria-label="Какие катки разбирать"></select><button class="pri" id="ai_go">Спросить ИИ</button><button id="ai_all">Оценить всех игроков</button></div>
+   <p class="note">ИИ читает катки игрока (сторону, страну, роль, итог, цифры и заметки) и его оценки, потом говорит, как он сыграл, и предлагает свои оценки навыков. Чем подробнее заметки в катках, тем точнее.</p>
+   <div id="ai_out"></div>
+  </div>
+ </div>
+ <div class="bar" style="margin:0 0 18px"><label class="f" for="psort" style="margin:0">Сортировать</label><select id="psort" class="seas"><option value="val">по рейтингу</option><option value="wr">по винрейту</option><option value="elo">по Elo</option><option value="g">по числу каток</option><option value="nick">по нику</option></select></div>
+ <div class="pcards" id="pcards"></div>
+</div></section>
+
+
+<section id="ratings"><div class="w">
+ <h2>Оценки навыков</h2>
+ <p class="lead">По 10-балльной шкале. Итог = среднее пяти оценок, оно идёт в калькулятор рейтинга. Нажми на заголовок, чтобы отсортировать.</p>
+ <div class="bar xls-only" style="margin:0 0 16px"><button class="pri" id="xlsBtn">Скачать Excel-таблицу игроков</button><span class="note" id="xlsNote">Листы: игроки, винрейт по странам, катки. Данные на момент скачивания.</span></div>
+ <div class="scroll"><table id="rtab"></table></div>
+</div></section>
+
+<section id="winrate"><div class="w">
+ <div class="hd"><div><h2>Винрейт по странам</h2><p class="lead">Считается сам из итогов каток. Elo: старт 1000, за победу над равной командой +16. Катки против ИИ в Elo не идут.</p></div>
+ <select id="seasonW" class="seas" aria-label="Сезон"></select></div>
+ <div class="scroll"><table id="wtab"></table></div>
+</div></section>
+
+<section id="games"><div class="w">
+ <div class="hd"><div><h2>Итоги каток</h2><p class="lead">Стороны, кто за какую страну играл, победитель и MVP. Карты фронтов во вкладке <a href="#replay">«Разбор»</a>.</p></div>
+ <select id="seasonG" class="seas" aria-label="Сезон"></select></div>
+ <div class="games" id="gamesList"></div>
+</div></section>
+
+<section id="replay"><div class="w">
+ <h2>Разбор каток</h2>
+ <p class="lead">Карта контроля и фронтов по каждому сейву, кто за какую страну играл, заводы, дивизии, потери, союзы и войны. Переключай сейвы по датам и катки сверху.</p>
+ <p><a href="replay/" target="_blank" rel="noopener">Открыть разбор во весь экран</a></p>
+ <iframe id="replayEmbed" title="Разбор каток" src="replay/" loading="lazy" style="width:100%;height:85vh;border:1px solid var(--line);border-radius:10px;background:var(--bg2)"></iframe>
+</div></section>
+
+<section id="calc"><div class="w">
+ <h2>Калькулятор рейтинга</h2>
+ <p class="lead">Сам считает характеристику каждого игрока от 0 до 100: оценки ведущего, винрейт, Elo, MVP и активность, каждое со своим весом. Двигай веса и смотри, как меняется рейтинг. Если у игрока чего-то ещё нет (например, оценок), это не считается, а остальные веса делятся заново.</p>
+ <div class="calcw" id="calcw"></div>
+ <div class="bar" style="margin:4px 0 18px"><label class="f" for="calcBy" style="margin:0">Ранг в тир-листе считать по</label><select id="calcBy" class="seas"><option value="calc">калькулятору</option><option value="skills">только оценкам ведущего</option></select><button id="calcReset" class="sm">Веса по умолчанию</button><span class="note" id="calcNote"></span></div>
+ <div class="scroll"><table id="ctab"></table></div>
+</div></section>
+
+<section id="seasons"><div class="w">
+ <h2>Сезоны</h2>
+ <p class="lead">Кто чаще побеждает: Ось, Союзники или Коминтерн. Сезон ставится у каждой катки, счёт начат с катки №0 (Ост фронт, 27 декабря 2026), это первый сезон.</p>
+ <div class="kpis" id="kpis"></div>
+ <div id="srows"></div>
+ <div class="legend"><span style="--c:var(--ax)">Ось</span><span style="--c:var(--al)">Союзники</span><span style="--c:var(--co)">Коминтерн</span><span style="--c:#6b6455">ничья / не записано</span></div>
+</div></section>
+
+<section id="balance"><div class="w">
+ <h2>Балансер команд</h2>
+ <p class="lead">Отметь, кто пришёл на катку, и сайт разделит их на две команды с самой близкой суммой очков. Очки: S 25, A 20, B 15, C 10, D 5, без оценок 10.</p>
+ <div class="pick" id="pick"></div>
+ <div class="bar" style="margin:0 0 16px"><button class="pri" id="doBal">Разделить на команды</button><button id="allBal">Отметить всех</button><span class="note" id="balNote"></span></div>
+ <div class="teams" id="teams"></div>
+</div></section>
+
+<footer><div class="w">PaxVanila · мультиплеерный сервер HOI4 по Второй мировой. Снимок данных от 1 января 2027. Сайт обновляет ведущий.</div></footer>
+
+<div class="dlg" id="pdlg"><div class="box" id="pbox"></div></div>
+<div class="dlg" id="gdlg"><form class="box" id="gform">
+ <h3 id="gtitle">Итог катки</h3>
+ <div class="g2"><div><label class="f" for="g_season">Сезон</label><input id="g_season" type="number" min="1" inputmode="numeric"></div><div><label class="f" for="g_num">Номер катки</label><input id="g_num" type="number" min="0" inputmode="numeric"></div></div>
+ <label class="f" for="g_title">Название</label><input id="g_title" required placeholder="Ост фронт 1941">
+ <div class="g2">
+  <div><label class="f" for="g_date">Дата катки</label><input id="g_date" type="date"></div>
+  <div><label class="f" for="g_ingame">Конец по игре</label><input id="g_ingame" placeholder="1943-08-14"></div>
+ </div>
+ <label class="f" for="g_mode">Мод / сценарий</label><input id="g_mode" placeholder="PaxVanilaFamily · Ост фронт">
+ <div id="sidesEd"></div>
+ <button type="button" id="addSide" style="margin-top:10px">Добавить сторону</button>
+ <div class="g2">
+  <div><label class="f" for="g_win">Победитель</label><select id="g_win"></select></div>
+  <div><label class="f" for="g_mvp">MVP катки</label><select id="g_mvp"></select></div>
+ </div>
+ <label class="f" for="g_note">Как прошло</label><textarea id="g_note" rows="3" placeholder="Коротко: что решило катку"></textarea>
+ <div class="acts"><button type="button" class="x">Отмена</button><button class="pri" type="submit">Сохранить</button></div>
+</form></div>
+<div class="toast" id="toast"></div>
+<datalist id="nicks"></datalist>
+
+<script type="application/json" id="state">
+{"v":2,"calc":{"w":{"skills":40,"wr":30,"elo":15,"mvp":10,"act":5},"by":"calc"},
+"players":[
+{"nick":"Arthur","role":"ведущий · в игре Rommel533","skills":{},"desc":"","cs":{},"tier":"B"},
+{"nick":"ushiitaq","role":"в игре sss","skills":{},"desc":"","cs":{},"tier":""},
+{"nick":"Sapr","role":"в игре andrey[RUS]","skills":{},"desc":"","cs":{},"tier":""},
+{"nick":"William Afton","role":"в игре :3","skills":{},"desc":"","cs":{},"tier":""}],
+"games":[
+{"id":"g1","num":0,"season":1,"replay":true,"title":"Ост фронт 1941","date":"2026-12-27","ingame":"1941-06 → 1943-08","mode":"PaxVanilaFamily · Ост фронт","winner":1,"mvp":"","note":"Поражение Германии и Бандеры, август 1943.",
+ "sides":[{"bloc":"axis","players":[{"nick":"Arthur","c":"GER"},{"nick":"ushiitaq","c":"GER","r":"gen"}],"stats":"418 дивизий · 261 военный завод · потери 9,24 млн"},{"bloc":"comintern","players":[{"nick":"Sapr","c":"SOV"},{"nick":"William Afton","c":"SOV","r":"gen"}],"stats":"441 дивизия · 839 военных заводов · потери 10,43 млн"}]}
+]}
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TPL='<!DOCTYPE html>\n'+document.documentElement.outerHTML.replace(/^<html([^>]*?) data-skin="[^"]*"/,'<html$1');
+let S=JSON.parse($('state').textContent);
+S.calc??={w:{skills:40,wr:30,elo:15,mvp:10,act:5},by:'calc'};
+let edit=false,art=null,canWrite=true;
+
+const SK=[['macro','Макро'],['micro','Микро'],['fleet','Флот'],['team','Командная игра'],['iq','Игровой IQ']];
+const TIERS=[{id:'S',sub:'легенды',min:8.5,pts:25,col:'var(--tS)'},{id:'A',sub:'сильные',min:7.5,pts:20,col:'var(--tA)'},{id:'B',sub:'крепкие',min:6.5,pts:15,col:'var(--tB)'},{id:'C',sub:'учатся',min:5.5,pts:10,col:'var(--tC)'},{id:'D',sub:'новобранцы',min:0,pts:5,col:'var(--tD)'},{id:'?',sub:'без оценок',min:-1,pts:10,col:'var(--tQ)'}];
+const BLOCS={axis:["Ось","var(--ax)","#6f7a5e"],allies:['Союзники','var(--al)','#4f86c6'],comintern:['Коминтерн','var(--co)','#b8412f'],other:['Другие','#8a7f63','#8a7f63']};
+const C={GER:'Германия',ITA:'Италия',JAP:'Япония',HUN:'Венгрия',ROM:'Румыния',BUL:'Болгария',FIN:'Финляндия',SOV:'СССР',MON:'Монголия',ENG:'Великобритания',USA:'США',FRA:'Франция',CAN:'Канада',AST:'Австралия',RAJ:'Индия',SAF:'ЮАС',CHI:'Китай',POL:'Польша',OTH:'Другая'};
+const MAJ=['GER','SOV','JAP','USA','ITA','ENG'];
+const CX={...C,GEN:'Генерал'};
+
+const toast=t=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)};
+const hue=s=>{let h=0;for(const c of s)h=(h*31+c.codePointAt(0))%360;return h};
+const av=n=>`<span class="av" style="background:hsl(${hue(n)} 28% 58%)">${esc([...n][0]?.toUpperCase()||'?')}</span>`;
+const P=n=>S.players.find(p=>p.nick===n);
+const score=p=>{const v=SK.map(k=>p?.skills?.[k[0]]).filter(x=>typeof x==='number');return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};
+const CW=[['skills','Оценки ведущего','среднее пяти навыков'],['wr','Винрейт','с поправкой на малое число каток'],['elo','Elo','1000 = середина'],['mvp','MVP','доля каток, где был MVP'],['act','Активность','каток относительно самого активного']];
+let CC=null;
+function calcAll(){const st=compute('all'),maxG=Math.max(1,...Object.values(st).map(r=>r.g)),out={};
+ for(const p of S.players){const r=st[p.nick]||{g:0,w:0,d:0,mvp:0,elo:1000,eg:0},sc=score(p),parts={};
+  if(sc!=null)parts.skills=sc*10;
+  if(r.d)parts.wr=(r.w+2.5)/(r.d+5)*100;
+  if(r.eg)parts.elo=Math.max(0,Math.min(100,50+(r.elo-1000)/3));
+  if(r.g){parts.mvp=Math.min(100,r.mvp/r.g*200);parts.act=r.g/maxG*100}
+  let ws=0,sum=0;for(const [k] of CW){const w=+S.calc.w[k]||0;if(k in parts&&w){ws+=w;sum+=w*parts[k]}}
+  out[p.nick]={parts,val:ws?Math.round(sum/ws):null}}
+ return out}
+const calcOf=p=>(CC||=calcAll())[p?.nick]?.val??null;
+const autoTier=v=>v==null?TIERS[5]:TIERS.find(t=>v>=t.min*10);
+const tierOf=p=>{if(!p)return TIERS[5];if(p.tier)return TIERS.find(t=>t.id===p.tier)||TIERS[5];if(S.calc.by==='calc')return autoTier(calcOf(p));const s=score(p);return s==null?TIERS[5]:TIERS.find(t=>s>=t.min)};
+const fmt=x=>x==null?'—':String(x).replace('.',',');
+const pct=x=>Math.round(x*100)+'%';
+const heat=v=>`hsl(${Math.round(15+v*75)} 38% 33%)`;
+
+/* seasons */
+const season=g=>g.season?String(g.season):'nodate';
+const seasonName=k=>k==='all'?'Все сезоны':k==='nodate'?'Без сезона':`Сезон ${k}`;
+const seasonsList=()=>[...new Set(S.games.map(season))].sort((a,b)=>(+b||0)-(+a||0));
+const inSeason=(g,k)=>k==='all'||season(g)===k;
+const maxSeason=()=>Math.max(1,...S.games.map(g=>+g.season||0));
+const gname=g=>(g.num!=null&&g.num!==''?`Катка №${g.num} · `:'')+g.title;
+const byOrder=(a,b)=>(+a.season||0)-(+b.season||0)||(+a.num||0)-(+b.num||0)||(a.date||'').localeCompare(b.date||'');
+
+/* derived stats */
+function compute(sk='all'){
+ const m={};const get=n=>m[n]||(m[n]={g:0,w:0,d:0,mvp:0,by:{},elo:1000,eg:0});
+ S.players.forEach(p=>get(p.nick));
+ const games=[...S.games].sort(byOrder);
+ for(const g of games){const dec=g.winner>=0;
+  g.sides.forEach((sd,i)=>sd.players.forEach(pl=>{const r=get(pl.nick);if(!inSeason(g,sk))return;r.g++;const ck=pl.r==='gen'?'GEN':pl.c;
+   const c=r.by[ck]||(r.by[ck]={g:0,w:0,d:0});c.g++;if(dec){r.d++;c.d++;if(g.winner===i){r.w++;c.w++}}if(g.mvp===pl.nick)r.mvp++}));
+  /* Elo across all time up to season end */
+  const live=g.sides.map((sd,i)=>({i,ns:sd.players.map(p=>p.nick)})).filter(x=>x.ns.length);
+  if(dec&&live.length>=2&&live.some(x=>x.i===g.winner)&&(sk==='all'||sk==='nodate'||(+season(g)||0)<=+sk)){
+   const avg=ns=>ns.reduce((a,n)=>a+get(n).elo,0)/ns.length;
+   const W=live.find(x=>x.i===g.winner),L=live.filter(x=>x.i!==g.winner);
+   const ew=avg(W.ns),el=L.reduce((a,x)=>a+avg(x.ns),0)/L.length;
+   const d=Math.round(32*(1-1/(1+10**((el-ew)/400))));
+   W.ns.forEach(n=>{get(n).elo+=d;get(n).eg++});L.forEach(x=>x.ns.forEach(n=>{get(n).elo-=Math.round(d/L.length);get(n).eg++}))}
+ }
+ return m}
+
+/* ---------- render ---------- */
+function renderTiers(){
+ $('tiers').innerHTML=TIERS.map(t=>{const ps=S.players.filter(p=>tierOf(p).id===t.id).sort((a,b)=>(score(b)??0)-(score(a)??0));
+  return `<div class="tier"><div class="tl" style="background:${t.col}">${t.id}<small>${t.sub}${t.id!=='?'?`<br>${t.pts} очков`:''}</small></div><div class="tp">${ps.map(p=>`<button type="button" class="chip" data-n="${esc(p.nick)}">${av(p.nick)}${esc(p.nick)}${score(p)!=null?`<span class="sc">${fmt(score(p))}</span>`:''}${p.tier?'<span class="lock">вручную</span>':''}</button>`).join('')||'<span class="empty">пусто</span>'}</div></div>`}).join('')}
+
+let rsort={k:'score',d:-1};
+function renderRatings(){
+ const cols=[['nick','Игрок'],...SK,['score','Итог'],['tier','Ранг'],['pts','Очки'],['desc','Описание']];
+ const val=(p,k)=>k==='nick'?p.nick.toLowerCase():k==='score'?score(p)??-1:k==='tier'?TIERS.indexOf(tierOf(p))*-1:k==='pts'?tierOf(p).pts:k==='desc'?p.desc||'':p.skills?.[k]??-1;
+ const rows=[...S.players].sort((a,b)=>{const x=val(a,rsort.k),y=val(b,rsort.k);return (x>y?1:x<y?-1:0)*rsort.d});
+ $('rtab').innerHTML=`<thead><tr>${cols.map(([k,l],i)=>`<th data-k="${k}" class="${i?'n':'name'}${rsort.k===k?' on':''}">${l}${rsort.k===k?(rsort.d>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>${rows.map(p=>{const t=tierOf(p);return `<tr><td class="name" data-n="${esc(p.nick)}">${esc(p.nick)}</td>${SK.map(([k])=>{const v=p.skills?.[k];return `<td class="n">${v==null?'<span class="note">—</span>':`<span class="cell" style="background:${heat(Math.max(0,(v-3)/7))}">${fmt(v)}</span>`}</td>`}).join('')}<td class="n"><span class="big">${fmt(score(p))}</span></td><td class="n"><span class="cell" style="background:${t.col};color:var(--tink)">${t.id}</span></td><td class="n">${t.pts}</td><td class="desc">${esc(p.desc)}</td></tr>`}).join('')}</tbody>`}
+
+let wsort={k:'g',d:-1};
+function renderWinrate(){
+ const sk=$('seasonW').value||'all';const st=compute(sk);
+ const used=new Set();Object.values(st).forEach(r=>Object.keys(r.by).forEach(c=>used.add(c)));
+ const cs=[...MAJ.filter(c=>used.has(c)),...[...used].filter(c=>!MAJ.includes(c)&&c!=='GEN'),...(used.has('GEN')?['GEN']:[])];
+ const rows=Object.entries(st).filter(([n,r])=>r.g||sk==='all');
+ const val=([n,r],k)=>k==='nick'?n.toLowerCase():k==='wr'?(r.d?r.w/r.d:-1):k==='elo'?r.elo:k in r?r[k]:(r.by[k]?.d?r.by[k].w/r.by[k].d:-1);
+ rows.sort((a,b)=>{const x=val(a,wsort.k),y=val(b,wsort.k);return (x>y?1:x<y?-1:0)*wsort.d});
+ const cols=[['nick','Игрок'],...cs.map(c=>[c,CX[c]||c]),['wr','Итог'],['w','Побед'],['g','Каток'],['mvp','MVP'],['elo','Elo']];
+ const wc=(w,d,g)=>!g?'':!d?`<span class="note">${g} без итога</span>`:`<span class="cell" style="background:${heat(w/d)}" title="${w} из ${d}">${pct(w/d)}</span>`;
+ $('wtab').innerHTML=`<thead><tr>${cols.map(([k,l],i)=>`<th data-k="${k}" class="${i?'n':'name'}${wsort.k===k?' on':''}">${esc(l)}${wsort.k===k?(wsort.d>0?' ↑':' ↓'):''}</th>`).join('')}</tr></thead><tbody>${rows.map(([n,r])=>`<tr><td class="name" data-n="${esc(n)}">${esc(n)}</td>${cs.map(c=>{const b=r.by[c];return `<td class="n">${b?wc(b.w,b.d,b.g):''}</td>`}).join('')}<td class="n">${r.d?`<span class="big">${pct(r.w/r.d)}</span>`:'—'}</td><td class="n">${r.d?r.w:'—'}</td><td class="n">${r.g}</td><td class="n">${r.mvp||''}</td><td class="n">${r.eg?r.elo:'<span class="note">1000</span>'}</td></tr>`).join('')||`<tr><td class="note" colspan="${cols.length}">В этом сезоне каток нет.</td></tr>`}</tbody>`}
+
+const sideName=sd=>BLOCS[sd.bloc]?.[0]||'Сторона';
+function renderGames(){
+ const sk=$('seasonG').value||'all';
+ const list=S.games.filter(g=>inSeason(g,sk)).sort(byOrder).reverse();
+ $('gamesList').innerHTML=list.map(g=>{const w=g.sides[g.winner];return `<article class="game">
+  <div class="gh"><h3>${esc(gname(g))}</h3><span class="gm">${esc([g.season&&seasonName(season(g)),g.date&&new Date(g.date+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}),g.ingame,g.mode].filter(Boolean).join(' · '))}</span></div>
+  ${w?`<div class="res">Победа: <b>${esc(sideName(w))}</b>${g.mvp?` · MVP <b>${esc(g.mvp)}</b>`:''}</div>`:`<div class="res none">${g.winner===-2?'Ничья':'Итог ещё не записан'}${g.mvp?` · MVP ${esc(g.mvp)}`:''}</div>`}
+  <div class="sides">${g.sides.map((sd,i)=>`<div class="side${g.winner===i?' win':''}" style="--c:${BLOCS[sd.bloc]?.[1]}"><h4>${esc(sideName(sd))}${g.winner===i?'<span>победа</span>':''}</h4><ul>${sd.players.length?sd.players.map(pl=>`<li${g.mvp===pl.nick?' class="mvp"':''}>${esc(pl.nick)} <i>${esc(C[pl.c]||pl.c)}${pl.r==='gen'?', генерал':''}</i></li>`).join(''):'<li><i>ИИ</i></li>'}</ul>${sd.stats?`<div class="stats">${esc(sd.stats)}</div>`:''}</div>`).join('')}</div>
+  ${g.note?`<p class="gnote">${esc(g.note)}</p>`:''}
+  ${g.replay?'<p class="gnote"><a href="#replay">Разбор с картой фронтов и цифрами по сейвам →</a></p>':''}
+  <div class="gai" id="gai_${esc(g.id)}">${g.ai?gaiHTML(g,g.ai,true):''}</div>
+  <div class="gact ai-only"><button type="button" class="sm" data-ai="${esc(g.id)}">${g.ai?'Разобрать ИИ заново':'Разбор катки ИИ'}</button></div>
+  <div class="gact edit-only"><button type="button" class="sm" data-ed="${esc(g.id)}">Изменить</button><button type="button" class="sm" data-del="${esc(g.id)}">Удалить</button></div></article>`}).join('')||'<p class="note">В этом сезоне каток нет.</p>'}
+
+function renderSeasons(){
+ const all=S.games,dec=all.filter(g=>g.winner>=0);
+ const ppl=new Set(all.flatMap(g=>g.sides.flatMap(s=>s.players.map(p=>p.nick))));
+ const share=b=>{const d=dec.filter(g=>g.sides[g.winner]?.bloc===b).length;return dec.length?pct(d/dec.length):'—'};
+ $('kpis').innerHTML=[[all.length,'каток сыграно'],[dec.length,'с записанным итогом'],[ppl.size,'игроков'],[share('axis'),'побед Оси'],[share('comintern')+' / '+share('allies'),'Коминтерн / Союзники']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+ const ks=['all',...seasonsList()];
+ $('srows').innerHTML=ks.map(k=>{const gs=all.filter(g=>inSeason(g,k));if(!gs.length)return'';const n=gs.length;const cnt=b=>gs.filter(g=>g.winner>=0&&g.sides[g.winner]?.bloc===b).length;
+  const parts=[['axis',cnt('axis')],['allies',cnt('allies')],['comintern',cnt('comintern')],['other',cnt('other')]];const rest=n-parts.reduce((a,x)=>a+x[1],0);
+  return `<div class="srow"><b>${esc(seasonName(k))}</b><div class="stack">${parts.filter(x=>x[1]).map(([b,c])=>`<i style="width:${c/n*100}%;background:${BLOCS[b][2]}">${pct(c/n)}</i>`).join('')}${rest?`<i style="width:${rest/n*100}%;background:#6b6455">${rest}</i>`:''}</div><span class="note">${n} кат.</span></div>`}).join('')}
+
+function renderPick(){const prev=new Set([...document.querySelectorAll('#pick input:checked')].map(e=>e.value));
+ $('pick').innerHTML=S.players.map(p=>`<label><input type="checkbox" value="${esc(p.nick)}"${prev.has(p.nick)?' checked':''}>${esc(p.nick)} <span class="note">${tierOf(p).id} · ${tierOf(p).pts}</span></label>`).join('')}
+
+function fillSeasons(){for(const id of ['seasonW','seasonG']){const e=$(id),v=e.value||'all';e.innerHTML=['all',...seasonsList()].map(k=>`<option value="${k}">${esc(seasonName(k))}</option>`).join('');e.value=[...e.options].some(o=>o.value===v)?v:'all'}}
+
+function renderPlayers(){
+ const st=compute('all'),all=CC||=calcAll(),k=$('psort').value||'val';
+ const fav=r=>{const e=Object.entries(r.by).sort((a,b)=>b[1].g-a[1].g||(a[0]==='GEN')-(b[0]==='GEN'))[0];return e?CX[e[0]]||e[0]:'—'};
+ const val=p=>{const r=st[p.nick],c=all[p.nick];return k==='nick'?p.nick.toLowerCase():k==='val'?c.val??-1:k==='wr'?(r.d?r.w/r.d:-1):k==='elo'?r.elo:r.g};
+ const list=[...S.players].sort((a,b)=>{const x=val(a),y=val(b);return k==='nick'?(x>y?1:-1):(y>x?1:y<x?-1:0)});
+ $('pcards').innerHTML=list.map(p=>{const r=st[p.nick],c=all[p.nick],t=tierOf(p);return `<button type="button" class="pc" data-n="${esc(p.nick)}" style="--c:${t.col}">
+  <div class="ph">${av(p.nick)}<div><div class="nm">${esc(p.nick)}</div><div class="rl">${esc(p.role||t.sub)}</div></div><span class="tb">${t.id}</span></div>
+  <div class="rt"><b>${c.val??'—'}</b><span>рейтинг${p.tier?' · ранг вручную':''}</span></div>
+  ${SK.map(([k,l])=>{const v=p.skills?.[k];return `<div class="sk"><span>${l}</span><div class="tr"><i style="width:${(v??0)*10}%"></i></div><b>${fmt(v)}</b></div>`}).join('')}
+  <div class="kv"><div><b>${r.d?pct(r.w/r.d):'—'}</b>винрейт</div><div><b>${r.eg?r.elo:'1000'}</b>Elo</div><div><b>${r.g}</b>каток</div><div><b>${r.mvp}</b>MVP</div></div>
+  <div class="rl" style="margin-top:10px">Чаще всего: ${esc(fav(r))}${p.desc?' · '+esc(p.desc):''}</div></button>`}).join('')}
+let kc={};
+function kcLoad(){const p=P($('kc_p').value);kc={...(p?.skills||{})};SK.forEach(([k])=>{if(kc[k]==null)kc[k]=5});kcDraw()}
+function kcDraw(){
+ if(!$('kc_sl').childElementCount)$('kc_sl').innerHTML=SK.map(([k,l])=>`<div class="ksl"><label for="kc_${k}">${l}</label><input type="range" id="kc_${k}" data-k="${k}" min="1" max="10" step="0.5"><b id="kcv_${k}"></b></div>`).join('');
+ SK.forEach(([k])=>{$('kc_'+k).value=kc[k];$('kcv_'+k).textContent=fmt(kc[k])});
+ const v=Math.round(SK.reduce((a,[k])=>a+kc[k],0)/SK.length*10)/10,t=TIERS.find(x=>v>=x.min),p=P($('kc_p').value);
+ $('kc_t').textContent=t.id;$('kc_t').style.setProperty('--c',t.col);$('kc_v').textContent=fmt(v)+' / 10';
+ $('kc_x').textContent=`ранг ${t.id} (${t.sub}) · ${t.pts} очков в балансере`;
+ const best=SK.reduce((a,b)=>kc[b[0]]>kc[a[0]]?b:a),worst=SK.reduce((a,b)=>kc[b[0]]<kc[a[0]]?b:a);
+ let cmp=`Сильная сторона: ${best[1].toLowerCase()} · слабая: ${worst[1].toLowerCase()}.`;
+ if(p){const old=score(p);const tmp={...p,skills:{...kc},tier:''};const sv=S.players.indexOf(p);S.players[sv]=tmp;CC=null;const nv=calcOf(tmp),nt=tierOf(tmp);S.players[sv]=p;CC=null;
+  cmp+=` Сейчас у ${p.nick}: оценки ${fmt(old)}, ранг ${tierOf(p).id}. С этими оценками рейтинг калькулятора будет ${nv??'—'}, ранг ${nt.id}${p.tier?' (но у игрока ранг стоит вручную)':''}.`}
+ $('kc_cmp').textContent=cmp;
+ $('kc_save').hidden=!edit||!p;$('kc_hint').textContent=edit?'':'Чтобы сохранить оценки игроку, нажми «Редактировать» вверху. Без этого калькулятор просто считает.'}
+$('kc_sl').addEventListener('input',e=>{const k=e.target.dataset.k;if(k){kc[k]=+e.target.value;kcDraw()}});
+$('kc_p').addEventListener('change',kcLoad);
+$('kc_rst').addEventListener('click',kcLoad);
+$('kc_save').addEventListener('click',()=>{const p=P($('kc_p').value);if(!p)return;p.skills={...kc};if(aiLast&&aiLast.nick===p.nick)p.ai={text:aiLast.verdict,date:new Date().toLocaleDateString('sv'),scope:aiLast.scope};save();toast('Оценки сохранены: '+p.nick)});
+/* ---------- AI ---------- */
+let SAMPLE=null,aiLast=null;
+function aiFill(){const n=$('kc_p').value,e=$('ai_g'),v=e.value;
+ const gs=S.games.filter(g=>g.sides.some(sd=>sd.players.some(x=>x.nick===n))).sort(byOrder);
+ e.innerHTML='<option value="all">все катки игрока</option>'+gs.map(g=>`<option value="${esc(g.id)}">${esc(gname(g))}</option>`).join('');
+ e.value=[...e.options].some(o=>o.value===v)?v:'all';
+ const p=P(n);$('ai_out').innerHTML=p?.ai?`<div class="aiv"><span class="note">Последняя сохранённая оценка ИИ (${esc(p.ai.date)}, ${esc(p.ai.scope||'все катки')}):</span><p>${esc(p.ai.text)}</p></div>`:''}
+function gameText(g,nick){
+ const side=g.sides.findIndex(sd=>sd.players.some(x=>x.nick===nick));
+ const lines=g.sides.map((sd,i)=>`  Сторона ${i+1} (${BLOCS[sd.bloc]?.[0]}): ${sd.players.length?sd.players.map(x=>`${x.nick} за ${C[x.c]||x.c}${x.r==='gen'?' (генерал, помощник главного игрока)':''}`).join(', '):'ИИ'}${sd.stats?'; цифры: '+sd.stats:''}`).join('\n');
+ const res=g.winner>=0?`победила сторона ${g.winner+1} (${BLOCS[g.sides[g.winner].bloc]?.[0]}) — игрок ${g.winner===side?'ВЫИГРАЛ':'ПРОИГРАЛ'}`:g.winner===-2?'ничья':'итог не записан';
+ return `- ${gname(g)}${g.date?', '+g.date:''}${g.ingame?', по игре '+g.ingame:''}${g.mode?', '+g.mode:''}\n${lines}\n  Итог: ${res}${g.mvp?'; MVP: '+g.mvp:''}${g.note?'\n  Заметка ведущего: '+g.note:''}`}
+$('ai_go').addEventListener('click',async()=>{
+ const n=$('kc_p').value,p=P(n);if(!p||!SAMPLE){toast('Выбери игрока');return}
+ const scope=$('ai_g').value,gs=S.games.filter(g=>(scope==='all'||g.id===scope)&&g.sides.some(sd=>sd.players.some(x=>x.nick===n))).sort(byOrder);
+ const st=compute('all')[n];
+ const prompt=`Ты опытный игрок и судья мультиплеера Hearts of Iron IV (сервер PaxVanila, мод про Вторую мировую). Оцени, как сыграл игрок «${n}»${scope==='all'?' по всем его каткам':' в этой катке'}.
+Навыки по шкале 1–10 (шаг 0,5): macro — экономика, заводы, производство, исследования; micro — управление дивизиями на фронте; fleet — флот и авиация; team — командная игра, помощь союзникам; iq — понимание игры, решения.
+Генерал — это помощник главного игрока страны, он ведёт часть фронта.
+Данные игрока: ${p.role?'подпись: '+p.role+'; ':''}${p.desc?'описание: '+p.desc+'; ':''}текущие оценки ведущего: ${SK.map(([k,l])=>l+' '+(p.skills?.[k]??'нет')).join(', ')}; всего каток ${st.g}, побед ${st.w} из ${st.d} с итогом, Elo ${st.elo}, MVP ${st.mvp}.
+Катки:
+${gs.map(g=>gameText(g,n)).join('\n')||'нет каток'}
+Опирайся только на эти данные, не выдумывай события. Если данных мало, так и скажи и ставь осторожные оценки ближе к 5–6. Пиши по-русски, просто, как разбор для игроков сервера.
+Ответь JSON: {"verdict":"3–5 предложений: как сыграл и почему так думаешь","strengths":["до 3 коротких пунктов"],"weaknesses":["до 3 коротких пунктов"],"skills":{"macro":число,"micro":число,"fleet":число,"team":число,"iq":число},"confidence":"низкая|средняя|высокая"}`;
+ const out=$('ai_out');out.innerHTML='<div class="aiv"><p class="note">ИИ думает…</p></div>';$('ai_go').disabled=true;
+ try{const r=await SAMPLE.json(prompt,{modelTier:'default'});
+  const sk={};SK.forEach(([k])=>{const v=parseFloat(r?.skills?.[k]);if(!isNaN(v))sk[k]=Math.min(10,Math.max(1,Math.round(v*2)/2))});
+  aiLast={nick:n,verdict:String(r?.verdict||''),skills:sk,scope:scope==='all'?'все катки':gname(S.games.find(g=>g.id===scope))};
+  const li=a=>(Array.isArray(a)?a:[]).slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('');
+  out.innerHTML=`<div class="aiv"><p>${esc(aiLast.verdict)}</p>${li(r?.strengths)?`<b>Сильное</b><ul>${li(r.strengths)}</ul>`:''}${li(r?.weaknesses)?`<b>Слабое</b><ul>${li(r.weaknesses)}</ul>`:''}
+   <div class="aisk">${SK.map(([k,l])=>`<span>${l} <b>${fmt(sk[k])}</b></span>`).join('')}<span>уверенность: <b>${esc(r?.confidence||'—')}</b></span></div>
+   <div class="bar"><button id="ai_apply">Подставить в ползунки</button><span class="note">${edit?'Потом «Сохранить игроку», и оценка ИИ сохранится в карточку.':'Чтобы сохранить, включи «Редактировать».'}</span></div></div>`;
+  $('ai_apply').addEventListener('click',()=>{Object.assign(kc,aiLast.skills);kcDraw();toast('Оценки ИИ в ползунках')});
+ }catch(e){out.innerHTML=`<div class="aiv"><p class="note">${e?.code==='rate_limited'?'Слишком много запросов, попробуй через минуту.':e?.code==='not_granted'?'ИИ здесь недоступен.':'Не получилось: '+esc(e?.message||e)}</p></div>`}
+ finally{$('ai_go').disabled=false}});
+$('kc_p').addEventListener('change',aiFill);
+const aiErr=e=>e?.code==='rate_limited'?'Слишком много запросов, попробуй через минуту.':e?.code==='not_granted'?'ИИ здесь недоступен.':'Не получилось: '+(e?.message||e);
+const RULES=`Ты опытный игрок и судья мультиплеера Hearts of Iron IV (сервер PaxVanila, мод про Вторую мировую). Навыки по шкале 1–10 (шаг 0,5): macro — экономика, заводы, производство, исследования; micro — управление дивизиями на фронте; fleet — флот и авиация; team — командная игра, помощь союзникам; iq — понимание игры, решения. Генерал — помощник главного игрока страны, ведёт часть фронта. Опирайся только на данные, не выдумывай события. Если данных мало, так и скажи и ставь осторожные оценки ближе к 5–6. Пиши по-русски, просто, как разбор для игроков сервера.`;
+const clampSk=o=>{const sk={};SK.forEach(([k])=>{const v=parseFloat(o?.[k]);if(!isNaN(v))sk[k]=Math.min(10,Math.max(1,Math.round(v*2)/2))});return sk};
+/* all players */
+let aiAllRes=null;
+$('ai_all').addEventListener('click',async()=>{
+ if(!SAMPLE)return;const st=compute('all');
+ const prompt=`${RULES}
+Оцени ВСЕХ игроков сервера по всем каткам и сравни их между собой.
+Игроки:
+${S.players.map(p=>{const r=st[p.nick];return `- ${p.nick}${p.role?' ('+p.role+')':''}: оценки ведущего ${SK.map(([k,l])=>l+' '+(p.skills?.[k]??'нет')).join(', ')}; каток ${r.g}, побед ${r.w} из ${r.d}, Elo ${r.elo}, MVP ${r.mvp}`}).join('\n')}
+Катки:
+${[...S.games].sort(byOrder).map(g=>gameText(g,'')).join('\n')||'нет'}
+Ответь JSON: {"overview":"2–3 предложения про состав в целом","players":[{"nick":"ник точно как в списке","verdict":"1–2 предложения","skills":{"macro":число,"micro":число,"fleet":число,"team":число,"iq":число}}],"confidence":"низкая|средняя|высокая"}`;
+ const out=$('ai_out');out.innerHTML='<div class="aiv"><p class="note">ИИ оценивает всех игроков…</p></div>';$('ai_all').disabled=true;
+ try{const r=await SAMPLE.json(prompt,{modelTier:'default'});
+  aiAllRes=(Array.isArray(r?.players)?r.players:[]).filter(x=>P(x?.nick)).map(x=>({nick:x.nick,verdict:String(x.verdict||''),skills:clampSk(x.skills)}));
+  out.innerHTML=`<div class="aiv"><p>${esc(r?.overview||'')}</p><span class="note">уверенность: ${esc(r?.confidence||'—')}</span>
+   <div class="aiall">${aiAllRes.map(x=>{const v=SK.map(([k])=>x.skills[k]).filter(Boolean);const avg=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null;const t=avg==null?TIERS[5]:TIERS.find(t=>avg>=t.min);
+    return `<div class="aiv" style="background:var(--bg2);margin:0"><b>${esc(x.nick)}</b> <span class="cell" style="background:${t.col};color:var(--tink)">${t.id}</span> <span class="note">итог ${fmt(avg)}</span><p style="margin:6px 0">${esc(x.verdict)}</p><div class="aisk">${SK.map(([k,l])=>`<span>${l} <b>${fmt(x.skills[k])}</b></span>`).join('')}</div></div>`}).join('')}</div>
+   ${edit?'<div class="bar"><button class="pri" id="ai_allsave">Сохранить оценки ИИ всем</button><span class="note">Заменит пять оценок у каждого игрока из списка.</span></div>':'<p class="note">Чтобы сохранить всем, включи «Редактировать» и спроси ещё раз.</p>'}</div>`;
+  $('ai_allsave')?.addEventListener('click',()=>{const d=new Date().toLocaleDateString('sv');aiAllRes.forEach(x=>{const p=P(x.nick);if(!p)return;if(Object.keys(x.skills).length)p.skills={...p.skills,...x.skills};p.ai={text:x.verdict,date:d,scope:'все игроки'}});CC=null;kc={};save();toast('Оценки ИИ сохранены всем')});
+ }catch(e){out.innerHTML=`<div class="aiv"><p class="note">${esc(aiErr(e))}</p></div>`}
+ finally{$('ai_all').disabled=false}});
+/* per game */
+const gaiTmp={};
+function gaiHTML(g,a,saved){return `<div class="aiv"><span class="note">${saved?'Разбор ИИ'+(a.date?' от '+esc(a.date):''):'Разбор ИИ (ещё не сохранён)'}</span><p>${esc(a.summary)}</p>
+ ${a.key?.length?`<b>Что решило катку</b><ul>${a.key.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ <div class="aig">${(a.players||[]).map(x=>`<div>${esc(x.nick)} <b>${fmt(x.grade)}/10</b><br><span class="note">${esc(x.comment)}</span></div>`).join('')}</div>
+ ${a.mvp?`<span class="note">MVP по мнению ИИ: <b style="color:var(--gold)">${esc(a.mvp)}</b></span>`:''}
+ ${!saved&&edit?`<div class="bar"><button class="pri sm" data-aisave="${esc(g.id)}">Сохранить разбор в катку</button></div>`:''}</div>`}
+$('gamesList').addEventListener('click',async e=>{
+ const sv=e.target.dataset.aisave;if(sv){const g=S.games.find(x=>x.id===sv);if(g&&gaiTmp[sv]){g.ai={...gaiTmp[sv],date:new Date().toLocaleDateString('sv')};save();toast('Разбор сохранён')}return}
+ const id=e.target.dataset.ai;if(!id||!SAMPLE)return;const g=S.games.find(x=>x.id===id);if(!g)return;
+ const names=g.sides.flatMap(sd=>sd.players.map(x=>x.nick));
+ const prompt=`${RULES}
+Разбери катку целиком: кто как сыграл и что решило исход.
+${gameText(g,'')}
+Ответь JSON: {"summary":"3–4 предложения о ходе и итоге катки","key":["до 3 коротких пунктов, что решило катку"],"players":[{"nick":"ник точно как в катке","grade":число 1–10,"comment":"одно предложение"}],"mvp":"ник или пусто"}. Игроки: ${names.join(', ')||'нет'}.`;
+ const box=$('gai_'+id);box.innerHTML='<div class="aiv"><p class="note">ИИ разбирает катку…</p></div>';e.target.disabled=true;
+ try{const r=await SAMPLE.json(prompt,{modelTier:'default'});
+  const a={summary:String(r?.summary||''),key:(Array.isArray(r?.key)?r.key:[]).slice(0,3).map(String),players:(Array.isArray(r?.players)?r.players:[]).filter(x=>names.includes(x?.nick)).map(x=>({nick:x.nick,grade:Math.min(10,Math.max(1,Math.round((+x.grade||5)*2)/2)),comment:String(x.comment||'')})),mvp:names.includes(r?.mvp)?r.mvp:''};
+  gaiTmp[id]=a;box.innerHTML=gaiHTML(g,a,false);
+ }catch(err){box.innerHTML=`<div class="aiv"><p class="note">${esc(aiErr(err))}</p></div>`}
+ finally{e.target.disabled=false}});
+const VIEWS=['tier','players','ratings','calc','winrate','games','replay','seasons','balance'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'tier';
+ VIEWS.forEach(id=>$(id).classList.toggle('on',id===v));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+ document.querySelector('#tabs a.on')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+function render(){CC=null;fillSeasons();renderPlayers();
+ {const e=$('kc_p'),v=e.value;e.innerHTML='<option value="">новый / без игрока</option>'+S.players.map(p=>`<option value="${esc(p.nick)}">${esc(p.nick)}</option>`).join('');const first=!Object.keys(kc).length,keep=!first&&[...e.options].some(o=>o.value===v);e.value=keep?v:(S.players[0]?.nick||'');if(!keep)kcLoad();else kcDraw();aiFill()}renderTiers();renderRatings();renderWinrate();renderGames();renderSeasons();renderCalc();renderPick();
+ document.body.classList.toggle('edit-on',edit);$('editBtn').textContent=edit?'Готово':'Редактировать';
+ $('nicks').innerHTML=S.players.map(p=>`<option value="${esc(p.nick)}">`).join('')}
+
+function renderCalc(){
+ const tot=CW.reduce((a,[k])=>a+(+S.calc.w[k]||0),0)||1;
+ if(!$('calcw').childElementCount)$('calcw').innerHTML=CW.map(([k,l,h])=>`<div><label for="cw_${k}">${l} <b id="cwv_${k}"></b></label><input type="range" id="cw_${k}" data-k="${k}" min="0" max="100" step="5"><span class="note">${h}</span></div>`).join('');
+ CW.forEach(([k])=>{$('cw_'+k).value=S.calc.w[k]||0;$('cwv_'+k).textContent=Math.round((+S.calc.w[k]||0)/tot*100)+'%'});
+ $('calcBy').value=S.calc.by;
+ const all=CC||=calcAll();
+ const rows=S.players.map(p=>[p,all[p.nick]]).sort((a,b)=>(b[1].val??-1)-(a[1].val??-1));
+ const cell=v=>v==null?'<span class="note">—</span>':`<span class="cell" style="background:${heat(v/100)}">${Math.round(v)}</span>`;
+ $('ctab').innerHTML=`<thead><tr><th class="name">Игрок</th>${CW.map(([,l])=>`<th class="n">${l}</th>`).join('')}<th class="n">Рейтинг</th><th class="n">Ранг</th></tr></thead><tbody>${rows.map(([p,c])=>{const t=tierOf(p);return `<tr><td class="name" data-n="${esc(p.nick)}">${esc(p.nick)}</td>${CW.map(([k])=>`<td class="n">${cell(c.parts[k])}</td>`).join('')}<td class="n">${c.val==null?'—':`<span class="meter"><i><s style="width:${c.val}%"></s></i><span class="big">${c.val}</span></span>`}</td><td class="n"><span class="cell" style="background:${t.col};color:var(--tink)">${t.id}</span>${p.tier?' <span class="note">вручную</span>':''}</td></tr>`}).join('')}</tbody>`;
+ $('calcNote').textContent=edit?'Веса и способ сохраняются для всех.':'Без режима правки веса меняются только у тебя на экране.'}
+let cwT=null;
+$('calcw').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S.calc.w[k]=+e.target.value;if(edit){clearTimeout(cwT);cwT=setTimeout(save,600)}render()});
+$('calcBy').addEventListener('change',e=>{S.calc.by=e.target.value;edit?save():render()});
+$('calcReset').addEventListener('click',()=>{S.calc.w={skills:40,wr:30,elo:15,mvp:10,act:5};edit?save():render()});
+
+/* ---------- player card ---------- */
+function openPlayer(n,isNew){
+ const p=isNew?{nick:'',skills:{},desc:'',cs:{},tier:''}:P(n);if(!p)return;
+ const st=compute('all')[p.nick]||{g:0,w:0,d:0,by:{},elo:1000,mvp:0};const t=tierOf(p);
+ let h;
+ if(!edit){
+  h=`<div class="prof"><div style="display:flex;gap:14px;align-items:center">${av(p.nick).replace('class="av"','class="av" style="width:56px;height:56px;font-size:24px;background:hsl('+hue(p.nick)+' 28% 58%)"')}<div><h3>${esc(p.nick)}</h3><span class="note">${esc(p.role||'')}${p.role?' · ':''}ранг ${t.id} · рейтинг ${calcOf(p)??'—'} · оценки ${fmt(score(p))} · Elo ${st.elo}</span></div></div>
+  ${p.desc?`<p>${esc(p.desc)}</p>`:''}
+  ${p.ai?`<h4>Оценка ИИ (${esc(p.ai.date)})</h4><p>${esc(p.ai.text)}</p>`:''}
+  <h4>Навыки</h4>${SK.map(([k,l])=>{const v=p.skills?.[k];return `<div class="sk"><span>${l}</span><div class="tr"><i style="width:${(v??0)*10}%"></i></div><b>${fmt(v)}</b></div>`}).join('')}
+  <h4>Оценка ведущего по странам</h4><div class="cs">${MAJ.filter(c=>p.cs?.[c]).map(c=>`<span>${C[c]} <b>${'★'.repeat(p.cs[c])}</b></span>`).join('')||'<span class="note">нет оценок</span>'}</div>
+  <h4>Каток: ${st.g}, побед: ${st.d?st.w+' из '+st.d:'—'}, MVP: ${st.mvp}</h4><div class="cs">${Object.entries(st.by).map(([c,b])=>`<span>${esc(CX[c]||c)} <b>${b.d?pct(b.w/b.d):b.g+' без итога'}</b></span>`).join('')||'<span class="note">ещё не играл</span>'}</div>
+  <div class="acts"><button type="button" class="x">Закрыть</button></div></div>`;
+ }else{
+  h=`<form id="pf"><h3>${isNew?'Новый игрок':esc(p.nick)}</h3>
+  <div class="g2"><div><label class="f" for="pf_nick">Ник</label><input id="pf_nick" required value="${esc(p.nick)}"></div><div><label class="f" for="pf_role">Подпись (необязательно)</label><input id="pf_role" value="${esc(p.role||'')}" placeholder="ведущий, новичок…"></div></div>
+  <label class="f">Оценки от 1 до 10 (шаг 0,5), пустое = не оценено</label>
+  <div class="g5">${SK.map(([k,l])=>`<div><label class="f" for="pf_${k}">${l}</label><input id="pf_${k}" type="number" min="1" max="10" step="0.5" inputmode="decimal" value="${p.skills?.[k]??''}"></div>`).join('')}</div>
+  <label class="f" for="pf_tier">Ранг</label><select id="pf_tier"><option value="">автоматически (сейчас ${autoTier(S.calc.by==='calc'?calcOf(p):score(p)!=null?score(p)*10:null).id})</option>${TIERS.slice(0,5).map(t=>`<option value="${t.id}"${p.tier===t.id?' selected':''}>${t.id}, вручную</option>`).join('')}</select>
+  <label class="f" for="pf_desc">Описание</label><textarea id="pf_desc" rows="2" placeholder="Коротко, какой это игрок">${esc(p.desc)}</textarea>
+  <label class="f">Оценка по странам, от 1 до 5</label>
+  <div class="g5">${MAJ.map(c=>`<div><label class="f" for="pf_c${c}">${C[c]}</label><select id="pf_c${c}"><option value="">—</option>${[1,2,3,4,5].map(v=>`<option${p.cs?.[c]===v?' selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</div>
+  <div class="acts">${isNew?'':'<button type="button" id="pf_del">Удалить игрока</button>'}<button type="button" class="x">Отмена</button><button class="pri" type="submit">Сохранить</button></div></form>`;
+ }
+ $('pbox').innerHTML=h;$('pdlg').classList.add('open');
+ const f=$('pf');if(!f)return;
+ f.addEventListener('submit',e=>{e.preventDefault();const nick=$('pf_nick').value.trim();if(!nick)return;
+  if(nick!==p.nick&&P(nick)){toast('Такой ник уже есть');return}
+  const q=isNew?{}:p;const old=p.nick;
+  q.nick=nick;q.role=$('pf_role').value.trim();q.desc=$('pf_desc').value.trim();q.tier=$('pf_tier').value;
+  q.skills={};SK.forEach(([k])=>{const v=parseFloat($('pf_'+k).value.replace(',','.'));if(!isNaN(v))q.skills[k]=Math.min(10,Math.max(1,v))});
+  q.cs={};MAJ.forEach(c=>{const v=+$('pf_c'+c).value;if(v)q.cs[c]=v});
+  if(isNew)S.players.push(q);else if(old!==nick)S.games.forEach(g=>{if(g.mvp===old)g.mvp=nick;g.sides.forEach(s=>s.players.forEach(x=>{if(x.nick===old)x.nick=nick}))});
+  close();save()});
+ $('pf_del')?.addEventListener('click',e=>{if(e.target.dataset.sure){S.players=S.players.filter(x=>x!==p);close();save()}else{e.target.dataset.sure=1;e.target.textContent='Точно удалить? Катки останутся'}});
+}
+
+/* ---------- game form ---------- */
+let sides=[],editingGame=null;
+const opt=(o,v)=>Object.entries(o).map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${esc(Array.isArray(l)?l[0]:l)}</option>`).join('');
+function drawSides(){
+ $('sidesEd').innerHTML=sides.map((s,i)=>`<div class="sideed" style="--c:${BLOCS[s.bloc][1]}"><div class="g2"><div><label class="f" for="sb${i}">Сторона ${i+1}</label><select id="sb${i}" data-i="${i}" data-k="bloc">${opt(BLOCS,s.bloc)}</select></div><div><label class="f" for="ss${i}">Цифры (необязательно)</label><input id="ss${i}" data-i="${i}" data-k="stats" value="${esc(s.stats||'')}" placeholder="418 дивизий · потери 9 млн"></div></div>
+ ${s.players.map((pl,j)=>`<div class="prow"><input aria-label="Ник" list="nicks" data-i="${i}" data-j="${j}" data-k="nick" value="${esc(pl.nick)}" placeholder="ник"><select aria-label="Страна" data-i="${i}" data-j="${j}" data-k="c">${opt(C,pl.c)}</select><label class="gen"><input type="checkbox" data-i="${i}" data-j="${j}" data-k="r"${pl.r==='gen'?' checked':''}>ген.</label><button type="button" class="sm" data-rmp="${i}:${j}" aria-label="Убрать">✕</button></div>`).join('')}
+ <div class="bar" style="margin-top:8px"><button type="button" class="sm" data-addp="${i}">+ игрок</button>${sides.length>2?`<button type="button" class="sm" data-rm="${i}">Убрать сторону</button>`:''}<span class="note">без игроков = ИИ · «ген.» = генерал при главном игроке</span></div></div>`).join('');
+ fillWin()}
+function fillWin(){const w=$('g_win').value,m=$('g_mvp').value;
+ $('g_win').innerHTML='<option value="-1">ещё не решено</option><option value="-2">ничья</option>'+sides.map((s,i)=>`<option value="${i}">${esc(BLOCS[s.bloc][0])} (сторона ${i+1})</option>`).join('');
+ $('g_win').value=[...$('g_win').options].some(o=>o.value===w)?w:'-1';
+ const ns=[...new Set(sides.flatMap(s=>s.players.map(p=>p.nick).filter(Boolean)))];
+ $('g_mvp').innerHTML='<option value="">нет</option>'+ns.map(n=>`<option>${esc(n)}</option>`).join('');$('g_mvp').value=ns.includes(m)?m:''}
+$('sidesEd').addEventListener('input',e=>{const d=e.target.dataset;if(d.i==null)return;
+ if(d.j!=null){sides[d.i].players[d.j][d.k]=d.k==='r'?(e.target.checked?'gen':''):d.k==='nick'?e.target.value.trim():e.target.value;if(d.k==='nick')fillWin()}
+ else{sides[d.i][d.k]=e.target.value;if(d.k==='bloc'){e.target.closest('.sideed').style.setProperty('--c',BLOCS[e.target.value][1]);fillWin()}}});
+$('sidesEd').addEventListener('click',e=>{const d=e.target.dataset;
+ if(d.addp!=null){sides[d.addp].players.push({nick:'',c:'GER'});drawSides()}
+ if(d.rmp){const [i,j]=d.rmp.split(':');sides[i].players.splice(j,1);drawSides()}
+ if(d.rm!=null){sides.splice(d.rm,1);drawSides()}});
+$('addSide').addEventListener('click',()=>{sides.push({bloc:'allies',players:[],stats:''});drawSides()});
+function openGame(g){
+ editingGame=g?.id||null;$('gtitle').textContent=g?'Изменить катку':'Итог новой катки';
+ $('g_title').value=g?.title||'';$('g_season').value=g?.season??maxSeason();$('g_num').value=g?.num??(S.games.length?Math.max(...S.games.map(x=>+x.num||0))+1:0);$('g_date').value=g?.date||new Date().toLocaleDateString('sv');$('g_ingame').value=g?.ingame||'';$('g_mode').value=g?.mode||'PaxVanilaFamily';$('g_note').value=g?.note||'';
+ sides=g?structuredClone(g.sides):[{bloc:'axis',players:[{nick:'',c:'GER'}],stats:''},{bloc:'comintern',players:[{nick:'',c:'SOV'}],stats:''}];
+ drawSides();$('g_win').value=String(g?.winner??-1);fillWin();$('g_mvp').value=g?.mvp||'';
+ $('gdlg').classList.add('open');$('g_title').focus()}
+$('gform').addEventListener('submit',e=>{e.preventDefault();
+ const sd=sides.map(s=>({bloc:s.bloc,stats:(s.stats||'').trim(),players:s.players.filter(p=>p.nick)}));
+ const old=S.games.find(x=>x.id===editingGame);const g={id:editingGame||('g'+Date.now().toString(36)),season:+$('g_season').value||null,num:$('g_num').value===''?null:+$('g_num').value,replay:!!old?.replay,title:$('g_title').value.trim(),date:$('g_date').value,ingame:$('g_ingame').value.trim(),mode:$('g_mode').value.trim(),winner:+$('g_win').value,mvp:$('g_mvp').value,note:$('g_note').value.trim(),sides:sd};
+ sd.forEach(s=>s.players.forEach(p=>{if(!P(p.nick))S.players.push({nick:p.nick,skills:{},desc:'',cs:{},tier:''})}));
+ const i=S.games.findIndex(x=>x.id===g.id);if(i>=0)S.games[i]=g;else S.games.push(g);close();save()});
+
+/* ---------- balancer ---------- */
+function balance(){
+ const ns=[...document.querySelectorAll('#pick input:checked')].map(e=>e.value);
+ if(ns.length<2){$('balNote').textContent='Отметь хотя бы двоих.';$('teams').innerHTML='';return}
+ const w=ns.map(n=>tierOf(P(n)).pts+(score(P(n))??0)/100);const tot=w.reduce((a,b)=>a+b,0);const n=ns.length;let best=null;
+ if(n<=18){for(let m=0;m<1<<(n-1);m++){let c=0,s=0;for(let i=0;i<n;i++)if(m>>i&1){c++;s+=w[i]}if(Math.abs(2*c-n)>1)continue;const d=Math.abs(tot-2*s);if(!best||d<best.d)best={d,m}}}
+ else{const idx=[...ns.keys()].sort((a,b)=>w[b]-w[a]);let m=0,sa=0,sb=0,ca=0,cb=0;for(const i of idx){if((sa<=sb&&ca<Math.ceil(n/2))||cb>=Math.ceil(n/2)){m|=1<<i;sa+=w[i];ca++}else{sb+=w[i];cb++}}best={m}}
+ const A=[],B=[];ns.forEach((x,i)=>(best.m>>i&1?A:B).push(x));
+ const sum=t=>t.reduce((a,x)=>a+tierOf(P(x)).pts,0);
+ $('balNote').textContent=`Разница: ${Math.abs(sum(A)-sum(B))} очк.`;
+ $('teams').innerHTML=[[A,'Команда 1','var(--ax)'],[B,'Команда 2','var(--co)']].map(([t,l,c])=>`<div class="team" style="--c:${c}"><h3>${l}<span>${sum(t)} очков</span></h3><ol>${t.sort((a,b)=>tierOf(P(b)).pts-tierOf(P(a)).pts).map(x=>`<li>${esc(x)} <span class="note">${tierOf(P(x)).id}</span></li>`).join('')}</ol></div>`).join('')}
+$('doBal').addEventListener('click',balance);
+$('allBal').addEventListener('click',()=>{const b=document.querySelectorAll('#pick input');const on=[...b].some(e=>!e.checked);b.forEach(e=>e.checked=on)});
+
+/* ---------- Excel ---------- */
+function xlsData(){
+ const st=compute('all'),all=CC||=calcAll();
+ const pl=[['Игрок','Подпись','Ранг','Ранг вручную','Рейтинг (калькулятор)',...SK.map(x=>x[1]),'Итог навыков','Очки балансера','Каток','С итогом','Побед','Винрейт %','Elo','MVP','Описание','Оценка ИИ']];
+ [...S.players].sort((a,b)=>(all[b.nick].val??-1)-(all[a.nick].val??-1)).forEach(p=>{const r=st[p.nick],t=tierOf(p);
+  pl.push([p.nick,p.role||'',t.id,p.tier?'да':'',all[p.nick].val??'',...SK.map(([k])=>p.skills?.[k]??''),score(p)??'',t.pts,r.g,r.d,r.w,r.d?Math.round(r.w/r.d*100):'',r.elo,r.mvp,p.desc||'',p.ai?.text||''])});
+ const used=new Set();Object.values(st).forEach(r=>Object.keys(r.by).forEach(c=>used.add(c)));
+ const cs=[...MAJ.filter(c=>used.has(c)),...[...used].filter(c=>!MAJ.includes(c)&&c!=='GEN'),...(used.has('GEN')?['GEN']:[])];
+ const wr=[['Игрок',...cs.flatMap(c=>[CX[c]+' каток',CX[c]+' винрейт %']),'Итого каток','Итого винрейт %']];
+ Object.entries(st).forEach(([n,r])=>wr.push([n,...cs.flatMap(c=>{const b=r.by[c];return b?[b.g,b.d?Math.round(b.w/b.d*100):'']:['','']}),r.g,r.d?Math.round(r.w/r.d*100):'']));
+ const gm=[['Сезон','№','Дата','Катка','Мод','По игре','Сторона','Блок','Игрок','Страна','Роль','Результат стороны','MVP','Заметка']];
+ [...S.games].sort(byOrder).forEach(g=>g.sides.forEach((sd,i)=>(sd.players.length?sd.players:[{nick:'ИИ',c:''}]).forEach(x=>gm.push([g.season??'',g.num??'',g.date||'',g.title,g.mode||'',g.ingame||'',i+1,BLOCS[sd.bloc]?.[0]||'',x.nick,C[x.c]||x.c||'',x.r==='gen'?'генерал':'',g.winner>=0?(g.winner===i?'победа':'поражение'):g.winner===-2?'ничья':'нет итога',g.mvp===x.nick?'MVP':'',g.note||'']))));
+ return {'Игроки':pl,'Винрейт по странам':wr,'Катки':gm}}
+window.__xlsData=xlsData;
+let DL=null;
+const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('библиотека Excel не загрузилась'));document.head.appendChild(sc)});
+$('xlsBtn').addEventListener('click',async()=>{if(!DL&&window.claude)return;const b=$('xlsBtn');b.disabled=true;
+ try{await loadXLSX();const wb=XLSX.utils.book_new();
+  for(const [name,rows] of Object.entries(xlsData())){const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((h,i)=>({wch:Math.min(50,Math.max(8,...rows.map(r=>String(r[i]??'').length))+2)}));ws['!freeze']={xSplit:1,ySplit:1};XLSX.utils.book_append_sheet(wb,ws,name)}
+  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  const fn=`PaxVanila_игроки_${new Date().toLocaleDateString('sv')}.xlsx`;if(!DL){XLSX.writeFile(wb,fn);return}
+  await DL.save({filename:fn,data:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});toast('Таблица сохранена')}
+ catch(e){toast('Не скачалось: '+(e?.message||e?.code||e))}finally{b.disabled=false}});
+
+/* ---------- saving ---------- */
+let saveT=null;
+function save(){render();clearTimeout(saveT);saveT=setTimeout(publish,900)}
+async function publish(){
+ if(!art){toast('Сохранение здесь недоступно');return}
+ const html=TPL.replace(/(<script type="application\/json" id="state">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+'\n'+JSON.stringify(S).replace(/</g,'\\u003c')+'\n'+b);
+ try{await art.publish(html);toast('Сохранено')}
+ catch(e){const c=String(e?.code||e?.message||e);if(/conflict/.test(c))toast('Кто-то сохранил раньше, страница обновится');else if(/not_(granted|writer)/.test(c)){canWrite=false;edit=false;render();$('editBtn').hidden=true;toast('Только просмотр')}else toast('Не сохранилось: '+c)}}
+
+/* ---------- events ---------- */
+const close=()=>document.querySelectorAll('.dlg.open').forEach(d=>d.classList.remove('open'));
+document.addEventListener('click',e=>{if(e.target.closest('.x')||e.target.classList.contains('dlg'))close();
+ const n=e.target.closest('[data-n]')?.dataset.n;if(n!=null)openPlayer(n,false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('editBtn').addEventListener('click',()=>{if(!canWrite){toast('Только просмотр');return}edit=!edit;render()});
+$('addPl').addEventListener('click',()=>openPlayer('',true));
+$('addGame').addEventListener('click',()=>openGame(null));
+$('gamesList').addEventListener('click',e=>{const d=e.target.dataset;
+ if(d.ed)openGame(S.games.find(g=>g.id===d.ed));
+ if(d.del){if(d.sure){S.games=S.games.filter(g=>g.id!==d.del);save()}else{d.sure=1;e.target.textContent='Точно удалить?'}}});
+const sorter=(id,st,fn)=>$(id).addEventListener('click',e=>{const k=e.target.closest('th')?.dataset.k;if(!k)return;st.d=st.k===k?-st.d:(k==='nick'||k==='desc'?1:-1);st.k=k;fn()});
+sorter('rtab',rsort,renderRatings);sorter('wtab',wsort,renderWinrate);
+$('seasonW').addEventListener('change',renderWinrate);$('seasonG').addEventListener('change',renderGames);
+
+$('psort').addEventListener('change',renderPlayers);
+{let local=null;try{local=localStorage.getItem('pvskin')}catch{}
+ const sk=local||S.skin||'hq';document.documentElement.dataset.skin=sk;$('skin').value=sk;
+ $('skin').addEventListener('change',e=>{const v=e.target.value;document.documentElement.dataset.skin=v;try{localStorage.setItem('pvskin',v)}catch{};if(edit){S.skin=v;save();toast('Оформление по умолчанию для всех: '+e.target.selectedOptions[0].text)}})}
+route();render();
+(async()=>{try{art=await window.claude?.use?.('artifact')}catch{}if(!art){canWrite=false;$('editBtn').hidden=true}})();
+if(!window.claude)document.body.classList.add('has-dl');
+(async()=>{try{DL=await window.claude?.use?.('downloads')}catch{}if(DL)document.body.classList.add('has-dl')})();
+(async()=>{try{SAMPLE=await window.claude?.use?.('sample')}catch{}if(SAMPLE){$('ai').hidden=false;document.body.classList.add('has-ai')}})();
+}
+</script>
+</body>
+</html>
