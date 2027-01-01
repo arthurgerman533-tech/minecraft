@@ -246,7 +246,13 @@ html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
 .xltabs{display:flex;gap:2px;background:#f3f3f3;border-top:1px solid #d0d0d0;padding:0 6px;overflow:auto}
 .xltabs button{all:unset;cursor:pointer;padding:6px 14px;color:#444;border-bottom:3px solid transparent;white-space:nowrap}
 .xltabs button.on{background:#fff;color:#217346;font-weight:700;border-bottom-color:#217346}
-.btnlink{display:inline-block;text-decoration:none}.du-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:6px 0 14px}.du-set>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px}
+.btnlink{display:inline-block;text-decoration:none}.chw{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:20px;align-items:start}.chb{display:grid;grid-template-columns:repeat(8,1fr);border:3px solid #3b3326;border-radius:6px;overflow:hidden;aspect-ratio:1;box-shadow:0 6px 24px #0008}
+.cb{all:unset;position:relative;background:#c9b98f;display:grid;place-items:center;aspect-ratio:1;cursor:pointer}.cb.d{background:#6f6446}.cb.sel{background:#d8a64a!important}.cb.lm{box-shadow:inset 0 0 0 100px #e0c05a40}.cb.chk{background:#b03a2e!important}
+.chb .cb{border-radius:0!important;border:0!important;min-height:0!important;padding:0!important;box-shadow:none}.chb .cb.lm{box-shadow:inset 0 0 0 100px #e0c05a40}.cb .cpc{font-size:min(9vw,52px);line-height:1;filter:drop-shadow(0 2px 1px #0007)}.cb i.dot{position:absolute;width:26%;height:26%;border-radius:50%;background:#1d1a1466}.cb i.cap{position:absolute;inset:6%;border-radius:50%;border:4px solid #1d1a1488}
+.cb em{position:absolute;font-style:normal;font-size:11px;opacity:.6;color:#1d1a14}.cb em.rk{left:3px;top:2px}.cb em.fl{right:4px;bottom:1px}
+.chleg{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 12px;font-size:14px;margin:10px 0}.chleg b{font-size:22px;font-weight:400}
+@media(max-width:800px){.chw{grid-template-columns:1fr}}
+.du-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:6px 0 14px}.du-set>div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px}
 .du-set select{width:100%}.du-side{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:8px}.du-dot{width:14px;height:14px;border-radius:50%;display:inline-block}
 .du-front{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:16px 0 6px}.du-front div{height:46px;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000;transition:background .5s}
 .du-caps{display:flex;justify-content:space-between;font-size:13px;opacity:.85}
@@ -281,7 +287,7 @@ html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
   <div class="top"><div class="brand">PaxVanila · Hearts of Iron IV</div><div class="topr"><select id="skin" class="skin" aria-label="Оформление"><option value="hq">Штаб HOI4</option><option value="lamp">Вечер у лампы</option><option value="gold">PaxVanila золото</option><option value="esports">Киберспорт</option><option value="poster">Агитплакат</option></select><button id="editBtn">Редактировать</button></div></div>
  </div>
 </header>
-<nav id="tabs"><div class="w"><a href="#tier">Тир-лист</a><a href="#players">Игроки</a><a href="#ratings">Оценки</a><a href="#sheet">Таблица</a><a href="#calc">Калькулятор</a><a href="#winrate">Винрейт</a><a href="#games">Катки</a><a href="#replay">Разбор</a><a href="#seasons">Сезоны</a><a href="#compare">Сравнение</a><a href="#records">Рекорды</a><a href="#balance">Балансер</a><a href="#rules">Правила</a><a href="#duel">Мини-игра</a></div></nav>
+<nav id="tabs"><div class="w"><a href="#tier">Тир-лист</a><a href="#players">Игроки</a><a href="#ratings">Оценки</a><a href="#sheet">Таблица</a><a href="#calc">Калькулятор</a><a href="#winrate">Винрейт</a><a href="#games">Катки</a><a href="#replay">Разбор</a><a href="#seasons">Сезоны</a><a href="#compare">Сравнение</a><a href="#records">Рекорды</a><a href="#balance">Балансер</a><a href="#rules">Правила</a><a href="#duel">Шахматы</a></div></nav>
 
 <section id="tier" class="hero">
   <div class="w">
@@ -387,8 +393,8 @@ html[data-skin=lamp] .pc .tb,html[data-skin=lamp] .skbig>b{border-radius:50%}
 </div></section>
 
 <section id="duel"><div class="w">
- <h2>Мини-игра «Фронт»</h2>
- <p class="lead">Игрок против игрока. Каждый ход тайно раскидываешь дивизии по трём участкам: север, центр, юг. Где войск больше, там прорыв. Кто выиграл больше участков, тот двигает фронт. Дошёл до вражеской столицы, значит победил. Навыки игрока из тир-листа дают бонусы.</p>
+ <h2>Военные шахматы</h2>
+ <p class="lead">Шахматы в стиле Второй мировой: Германия против СССР. Штаб = король, Генерал = ферзь, Танк = ладья, Артиллерия = слон, Кавалерия = конь, Пехота = пешка. Правила обычных шахмат: шах, мат, пат, рокировка, взятие на проходе. Пехота, дошедшая до края, становится Генералом.</p>
  <div id="duelBox"></div>
 </div></section>
 
@@ -665,7 +671,7 @@ function route(){const hv=location.hash.slice(1);const v=hv.startsWith('player/'
  VIEWS.forEach(id=>$(id).classList.toggle('on',id===v));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
  document.querySelector('#tabs a.on')?.scrollIntoView({block:'nearest',inline:'nearest'})}
 addEventListener('hashchange',()=>{route();scrollTo(0,0);loadTalk()});
-const TALKN={tier:'Тир-лист',players:'Игроки',ratings:'Оценки',sheet:'Таблица',calc:'Калькулятор',winrate:'Винрейт',games:'Катки',replay:'Разбор',seasons:'Сезоны',balance:'Балансер',compare:'Сравнение',records:'Рекорды',rules:'Правила',duel:'Мини-игра'};
+const TALKN={tier:'Тир-лист',players:'Игроки',ratings:'Оценки',sheet:'Таблица',calc:'Калькулятор',winrate:'Винрейт',games:'Катки',replay:'Разбор',seasons:'Сезоны',balance:'Балансер',compare:'Сравнение',records:'Рекорды',rules:'Правила',duel:'Шахматы'};
 function loadTalk(){const hv=decodeURIComponent(location.hash.slice(1)),pn=hv.startsWith('player/')?hv.slice(7):null,v=pn!=null?'player':VIEWS.includes(hv)?hv:'tier';const sec=$(v);const ex=sec.querySelector('.talk');if(ex){if(v!=='player'||ex.dataset.p===pn)return;ex.remove()}if(v==='player')TALKN.player='Игрок '+pn;
  const w=document.createElement('div');w.className='w talk';w.innerHTML=`<h3 class="talkh">Комментарии · ${TALKN[v]}</h3><p class="note">Чтобы написать, войди через GitHub: твой ник будет виден над комментарием. Читать можно без входа.</p>`;
  const sc=document.createElement('script');sc.src='https://utteranc.es/client.js';sc.async=true;sc.crossOrigin='anonymous';sc.setAttribute('repo','arthurgerman533-tech/minecraft');sc.setAttribute('issue-term','PaxVanila HOI4 · '+TALKN[v]);sc.setAttribute('label','hoi4-комментарии');sc.setAttribute('theme','github-dark');w.appendChild(sc);if(v==='player')w.dataset.p=pn;sec.appendChild(w)}
@@ -896,44 +902,74 @@ function renderRules(){const t=S.rules||'';let h='',inl=false;
  if(inl)h+='</ul>';$('rulesView').innerHTML=h||'<p class="note">Правила пока не написаны.</p>';if(document.activeElement!==$('rulesEd'))$('rulesEd').value=t}
 $('rulesSave').addEventListener('click',()=>{S.rules=$('rulesEd').value;save();toast('Правила сохранены')});
 
-/* ---------- mini game «Фронт» ---------- */
-const DU={st:null};const DSEC=['Север','Центр','Юг'];const DCOL=['#7b6f5c','#9a1d24'];const DNAME=['Германия','СССР'];const DCAP=['Берлин','Москва'];
-const duSk=n=>{const p=P(n);return p?.skills||{}};
-function duBonus(n){const k=duSk(n);return {div:10+((k.macro??0)>=7?1:0)+((k.iq??0)>=8?1:0),tie:(k.micro??5)+(k.team??5)/10,air:(k.iq??0)>=7}}
+/* ---------- «Военные шахматы» ---------- */
+const CH={};window.CH=CH;const CHN={k:'Штаб',q:'Генерал',r:'Танк',b:'Артиллерия',n:'Кавалерия',p:'Пехота'};const CHG={k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};const CHV={p:100,n:300,b:320,r:500,q:900,k:0};
+const CSIDE=[{name:'Германия',col:'#d8d2c4',ring:'#3a352c'},{name:'СССР',col:'#c8302a',ring:'#2a0b08'}];
+function chInit(){const b=Array(64).fill(null),back='rnbqkbnr';for(let i=0;i<8;i++){b[56+i]={t:back[i],s:0};b[48+i]={t:'p',s:0};b[i]={t:back[i],s:1};b[8+i]={t:'p',s:1}}return {b,turn:0,cast:[[1,1],[1,1]],ep:-1,hist:[],over:null}}
+const rc=i=>[i>>3,i&7],ix=(r,c)=>r*8+c,onB=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+function chAttacked(g,sq,by){const b=g.b,[r,c]=rc(sq);const dir=by===0?1:-1;
+ for(const dc of[-1,1]){const rr=r+dir,cc=c+dc;if(onB(rr,cc)){const x=b[ix(rr,cc)];if(x&&x.s===by&&x.t==='p')return true}}
+ for(const[dr,dc]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]){const rr=r+dr,cc=c+dc;if(onB(rr,cc)){const x=b[ix(rr,cc)];if(x&&x.s===by&&x.t==='n')return true}}
+ for(const[dr,dc]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){let rr=r+dr,cc=c+dc,d=1;while(onB(rr,cc)){const x=b[ix(rr,cc)];if(x){if(x.s===by){const diag=dr&&dc;if(x.t==='q'||(diag?x.t==='b':x.t==='r')||(d===1&&x.t==='k'))return true}break}rr+=dr;cc+=dc;d++}}
+ return false}
+function chPseudo(g,s){const b=g.b,mv=[];for(let i=0;i<64;i++){const x=b[i];if(!x||x.s!==s)continue;const[r,c]=rc(i);
+ const add=(j,extra={})=>mv.push({f:i,t:j,...extra});
+ if(x.t==='p'){const d=s===0?-1:1,start=s===0?6:1,last=s===0?0:7;const one=ix(r+d,c);
+  if(onB(r+d,c)&&!b[one]){add(one,r+d===last?{pr:'q'}:{});if(r===start&&!b[ix(r+2*d,c)])add(ix(r+2*d,c),{dbl:1})}
+  for(const dc of[-1,1]){const rr=r+d,cc=c+dc;if(!onB(rr,cc))continue;const j=ix(rr,cc);if(b[j]&&b[j].s!==s)add(j,rr===last?{pr:'q'}:{});if(j===g.ep)add(j,{epc:ix(r,cc)})}}
+ else if(x.t==='n'||x.t==='k'){const ds=x.t==='n'?[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  for(const[dr,dc]of ds){const rr=r+dr,cc=c+dc;if(onB(rr,cc)){const j=ix(rr,cc);if(!b[j]||b[j].s!==s)add(j)}}
+  if(x.t==='k'){const hr=s===0?7:0;if(r===hr&&c===4&&!chAttacked(g,i,1-s)){
+   if(g.cast[s][1]&&!b[ix(hr,5)]&&!b[ix(hr,6)]&&b[ix(hr,7)]?.t==='r'&&!chAttacked(g,ix(hr,5),1-s))add(ix(hr,6),{cs:[ix(hr,7),ix(hr,5)]});
+   if(g.cast[s][0]&&!b[ix(hr,3)]&&!b[ix(hr,2)]&&!b[ix(hr,1)]&&b[ix(hr,0)]?.t==='r'&&!chAttacked(g,ix(hr,3),1-s))add(ix(hr,2),{cs:[ix(hr,0),ix(hr,3)]})}}}
+ else{const ds=x.t==='r'?[[1,0],[-1,0],[0,1],[0,-1]]:x.t==='b'?[[1,1],[1,-1],[-1,1],[-1,-1]]:[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  for(const[dr,dc]of ds){let rr=r+dr,cc=c+dc;while(onB(rr,cc)){const j=ix(rr,cc);if(b[j]){if(b[j].s!==s)add(j);break}add(j);rr+=dr;cc+=dc}}}}
+ return mv}
+function chApply(g,m){const b=g.b.slice(),x=b[m.f],cap=b[m.t]||(m.epc!=null?b[m.epc]:null);b[m.t]=m.pr?{t:m.pr,s:x.s}:x;b[m.f]=null;if(m.epc!=null)b[m.epc]=null;if(m.cs){b[m.cs[1]]=b[m.cs[0]];b[m.cs[0]]=null}
+ const cast=g.cast.map(a=>a.slice());if(x.t==='k')cast[x.s]=[0,0];for(const q of[m.f,m.t]){if(q===56)cast[0][0]=0;if(q===63)cast[0][1]=0;if(q===0)cast[1][0]=0;if(q===7)cast[1][1]=0}
+ return {b,turn:1-g.turn,cast,ep:m.dbl?(m.f+m.t)/2:-1,hist:g.hist,over:null,cap}}
+const chKing=(g,s)=>g.b.findIndex(x=>x&&x.t==='k'&&x.s===s);
+function chLegal(g,s=g.turn){return chPseudo(g,s).filter(m=>{const n=chApply(g,m);return !chAttacked(n,chKing(n,s),1-s)})}
+function chEval(g){let v=0;g.b.forEach((x,i)=>{if(!x)return;const[r,c]=rc(i);let pv=CHV[x.t];if(x.t==='p')pv+=(x.s===0?6-r:r-1)*8;if(x.t==='n'||x.t==='b')pv+=(3.5-Math.abs(3.5-c))*6+(3.5-Math.abs(3.5-r))*6;v+=x.s===1?pv:-pv});return v}
+function chSearch(g,d,al,be){const ms=chLegal(g);if(!ms.length)return chAttacked(g,chKing(g,g.turn),1-g.turn)?(g.turn===1?-1e6-d:1e6+d):0;if(d===0)return chEval(g);
+ ms.sort((a,b)=>(g.b[b.t]?CHV[g.b[b.t].t]:0)-(g.b[a.t]?CHV[g.b[a.t].t]:0));
+ if(g.turn===1){let v=-1e9;for(const m of ms){v=Math.max(v,chSearch(chApply(g,m),d-1,al,be));al=Math.max(al,v);if(al>=be)break}return v}
+ let v=1e9;for(const m of ms){v=Math.min(v,chSearch(chApply(g,m),d-1,al,be));be=Math.min(be,v);if(al>=be)break}return v}
+function chAI(g){const ms=chLegal(g);let best=null,bv=-1e9;for(const m of ms.sort(()=>Math.random()-.5)){const v=chSearch(chApply(g,m),2,-1e9,1e9);if(v>bv){bv=v;best=m}}return best}
 function duSetup(){const opts=`<option value="">гость</option>`+S.players.map(p=>`<option value="${esc(p.nick)}">${esc(p.nick)}</option>`).join('');
- $('duelBox').innerHTML=`<div class="du-set">${[0,1].map(i=>`<div><div class="du-side"><span class="du-dot" style="background:${DCOL[i]}"></span>${DNAME[i]}</div><label class="f" for="du_p${i}">Игрок</label><select id="du_p${i}">${opts}</select><input id="du_n${i}" placeholder="или впиши ник" style="width:100%;margin-top:6px"></div>`).join('')}
- <div><label class="f" for="du_mode">Режим</label><select id="du_mode"><option value="hot">Вдвоём на одном устройстве</option><option value="ai">Против компьютера (ты за Германию)</option></select><p class="note" style="margin-top:8px">Бонусы из навыков: макро 7+ даёт +1 дивизию в ход, IQ 8+ ещё +1, микро и командная игра решают ничьи на участке.</p><button class="pri" id="du_go" style="margin-top:6px">В бой</button></div></div>
+ $('duelBox').innerHTML=`<div class="du-set">${[0,1].map(i=>`<div><div class="du-side"><span class="du-dot" style="background:${CSIDE[i].col};border:2px solid ${CSIDE[i].ring}"></span>${CSIDE[i].name}${i?'':' · ходит первой'}</div><label class="f" for="du_p${i}">Игрок</label><select id="du_p${i}">${opts}</select><input id="du_n${i}" placeholder="или впиши ник" style="width:100%;margin-top:6px"></div>`).join('')}
+ <div><label class="f" for="du_mode">Режим</label><select id="du_mode"><option value="hot">Вдвоём на одном устройстве</option><option value="ai">Против компьютера (ты за Германию)</option></select><button class="pri" id="du_go" style="margin-top:10px">Начать партию</button></div></div>
  <div class="du-score" id="du_hist"></div>`;
  if(S.players[0])$('du_p0').value=S.players[0].nick;if(S.players[2])$('du_p1').value=S.players[2].nick;
  $('du_mode').addEventListener('change',()=>{const ai=$('du_mode').value==='ai';$('du_p1').disabled=ai;$('du_n1').disabled=ai});
  $('du_go').addEventListener('click',()=>{const ai=$('du_mode').value==='ai';const nm=i=>$('du_n'+i).value.trim()||$('du_p'+i).value||('Гость '+(i+1));
-  const names=[nm(0),ai?'Компьютер':nm(1)];DU.st={names,ai,pos:0,round:1,turn:0,alloc:[null,null],log:[],b:[duBonus(names[0]),duBonus(names[1])]};duTurn()});
+  CH.names=[nm(0),ai?'Компьютер':nm(1)];CH.ai=ai;CH.g=chInit();CH.sel=-1;CH.last=null;CH.lost=[[],[]];CH.log=[];chDraw()});
  duHist()}
-function duHist(){let h=[];try{h=JSON.parse(localStorage.getItem('pvduel')||'[]')}catch{}const e=$('du_hist');if(e)e.innerHTML=h.length?'<b>Последние бои на этом устройстве:</b> '+h.slice(-6).reverse().map(x=>`${esc(x.w)} победил ${esc(x.l)} (${x.r} ход.)`).join(' · '):''}
-function duFront(){const st=DU.st;let cells='';for(let i=-4;i<=4;i++){const own=i<st.pos?0:i>st.pos?1:null;cells+=`<div style="background:${own==null?'linear-gradient(90deg,'+DCOL[0]+','+DCOL[1]+')':DCOL[own]}">${i===st.pos?'⚔':''}</div>`}
- return `<div class="du-caps"><span>★ ${DCAP[0]} · ${esc(st.names[0])}</span><span>ход ${st.round} из 12</span><span>${esc(st.names[1])} · ${DCAP[1]} ★</span></div><div class="du-front">${cells}</div>`}
-function duTurn(){const st=DU.st,i=st.turn;
- if(i===1&&st.ai){const n=st.b[1].div,a=[0,0,0];for(let k=0;k<n;k++){const w=[1+Math.random()*2,1.5+Math.random()*2,1+Math.random()*2];const r=Math.random()*(w[0]+w[1]+w[2]);a[r<w[0]?0:r<w[0]+w[1]?1:2]++}st.alloc[1]=a;return duResolve()}
- if(!st.ai&&i===1&&!st.ready){$('duelBox').innerHTML=duFront()+`<div class="du-cover"><h3>Передай устройство: ${esc(st.names[1])}</h3><p class="note">${esc(st.names[0])}, не подглядывай.</p><button class="pri" id="du_ok">Я ${esc(st.names[1])}, показать</button></div>`;$('du_ok').addEventListener('click',()=>{st.ready=true;duTurn()});return}
- st.ready=false;const n=st.b[i].div,a=[0,0,0];
- const draw=()=>{const left=n-a[0]-a[1]-a[2];$('duelBox').innerHTML=duFront()+`<h3 style="margin:10px 0 0"><span class="du-dot" style="background:${DCOL[i]}"></span> ${esc(st.names[i])} (${DNAME[i]}): осталось ${left} из ${n} дивизий</h3>
-  <div class="du-alloc">${DSEC.map((sname,k)=>`<div><span>${sname}</span><b>${a[k]}</b><button data-k="${k}" data-d="-1" aria-label="Убрать дивизию">−</button><button data-k="${k}" data-d="1" aria-label="Добавить дивизию">+</button></div>`).join('')}</div>
-  <div class="bar"><button id="du_rand">Раскидать случайно</button><button class="pri" id="du_done" ${left?'disabled':''}>${left?'Раскидай все дивизии':'Готово'}</button></div><div class="du-log">${st.log.slice(-5).reverse().join('<br>')}</div>`;
-  $('duelBox').querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{const k=+b.dataset.k,d=+b.dataset.d,l=n-a[0]-a[1]-a[2];if(d>0&&l>0)a[k]++;if(d<0&&a[k]>0)a[k]--;draw()}));
-  $('du_rand').addEventListener('click',()=>{a[0]=a[1]=a[2]=0;for(let k=0;k<n;k++)a[Math.floor(Math.random()*3)]++;draw()});
-  $('du_done').addEventListener('click',()=>{if(n-a[0]-a[1]-a[2])return;st.alloc[i]=[...a];if(i===0){st.turn=1;duTurn()}else duResolve()})};
- draw()}
-function duResolve(){const st=DU.st,[A,B]=st.alloc;let wa=0,wb=0;const res=DSEC.map((sn,k)=>{let w=A[k]>B[k]?0:B[k]>A[k]?1:(st.b[0].tie>st.b[1].tie?0:st.b[1].tie>st.b[0].tie?1:-1);if(w===0)wa++;if(w===1)wb++;return w});
- const push=wa-wb;st.pos=Math.max(-4,Math.min(4,st.pos+push));
- const msg=push>0?`${esc(st.names[0])} прорвал фронт на ${push}`:push<0?`${esc(st.names[1])} прорвал фронт на ${-push}`:'Фронт устоял';
- st.log.push(`Ход ${st.round}: ${DSEC.map((sn,k)=>`${sn} ${A[k]}:${B[k]}`).join(', ')}. ${msg}.`);
- const end=st.pos>=4||st.pos<=-4||st.round>=12;const winner=st.pos>=4?0:st.pos<=-4?1:st.round>=12?(st.pos>0?0:st.pos<0?1:-1):null;
- $('duelBox').innerHTML=duFront()+`<div class="du-res">${DSEC.map((sn,k)=>`<div><span>${sn}</span><br><b style="color:${res[k]===0?'#c9b48a':res[k]===1?'#e06060':'inherit'}">${A[k]} : ${B[k]}</b><br><span class="note">${res[k]===0?esc(st.names[0]):res[k]===1?esc(st.names[1]):'ничья'}</span></div>`).join('')}</div>
-  <p class="du-big">${msg}</p>${end?`<div class="du-cover"><h3>${winner==null||winner<0?'Ничья! Фронт замер.':`Победа: ${esc(st.names[winner])} (${DNAME[winner]})`}</h3><p class="note">${winner>=0&&(st.pos>=4||st.pos<=-4)?'Войска вошли в '+DCAP[1-winner]+'.':'12 ходов прошло, победа по положению фронта.'}</p><div class="bar" style="justify-content:center"><button class="pri" id="du_again">Ещё раз</button><button id="du_new">Другие игроки</button></div></div>`:`<div class="bar"><button class="pri" id="du_next">Следующий ход</button></div>`}
-  <div class="du-log">${st.log.slice(-6).reverse().join('<br>')}</div>`;
- if(end){if(winner>=0){try{const h=JSON.parse(localStorage.getItem('pvduel')||'[]');h.push({w:st.names[winner],l:st.names[1-winner],r:st.round});localStorage.setItem('pvduel',JSON.stringify(h.slice(-30)))}catch{}}
-  $('du_again').addEventListener('click',()=>{DU.st={...st,pos:0,round:1,turn:0,alloc:[null,null],log:[],ready:false};duTurn()});$('du_new').addEventListener('click',duSetup)}
- else $('du_next').addEventListener('click',()=>{st.round++;st.turn=0;st.alloc=[null,null];duTurn()})}
+function duHist(){let h=[];try{h=JSON.parse(localStorage.getItem('pvchess')||'[]')}catch{}const e=$('du_hist');if(e)e.innerHTML=h.length?'<b>Последние партии на этом устройстве:</b> '+h.slice(-6).reverse().map(x=>x.w?`${esc(x.w)} победил ${esc(x.l)}`:`ничья ${esc(x.a)} — ${esc(x.b)}`).join(' · '):''}
+const FILES='abcdefgh';const sqn=i=>FILES[i&7]+(8-(i>>3));
+function chDraw(){const g=CH.g,legal=g.over?[]:chLegal(g),tg=CH.sel>=0?legal.filter(m=>m.f===CH.sel).map(m=>m.t):[];const inCheck=chAttacked(g,chKing(g,g.turn),1-g.turn);
+ let cells='';for(let i=0;i<64;i++){const[r,c]=rc(i),x=g.b[i],dark=(r+c)%2===1,isT=tg.includes(i),lm=CH.last&&(CH.last.f===i||CH.last.t===i),chk=inCheck&&x&&x.t==='k'&&x.s===g.turn;
+  cells+=`<button class="cb${dark?' d':''}${CH.sel===i?' sel':''}${lm?' lm':''}${chk?' chk':''}" data-i="${i}" aria-label="${sqn(i)}${x?' '+CSIDE[x.s].name+' '+CHN[x.t]:''}">${x?`<span class="cpc" style="color:${CSIDE[x.s].col};-webkit-text-stroke:1.2px ${CSIDE[x.s].ring}">${CHG[x.t]}</span>`:''}${isT?`<i class="${x?'cap':'dot'}"></i>`:''}${c===0?`<em class="rk">${8-r}</em>`:''}${r===7?`<em class="fl">${FILES[c]}</em>`:''}</button>`}
+ const lost=s=>CH.lost[s].map(t=>`<span style="color:${CSIDE[s].col};-webkit-text-stroke:1px ${CSIDE[s].ring}">${CHG[t]}</span>`).join('');
+ let status=g.over?g.over:`Ходит ${CSIDE[g.turn].name}: <b>${esc(CH.names[g.turn])}</b>${inCheck?' · <span style="color:#e06060">ШАХ Штабу!</span>':''}`;
+ $('duelBox').innerHTML=`<div class="chw"><div class="chb">${cells}</div><div class="chs"><p class="du-big" style="font-size:20px">${status}</p>
+  <p class="note">Потери ${CSIDE[0].name}: ${lost(0)||'нет'}</p><p class="note">Потери ${CSIDE[1].name}: ${lost(1)||'нет'}</p>
+  <div class="chleg">${Object.keys(CHN).map(t=>`<span><b>${CHG[t]}</b> ${CHN[t]}</span>`).join('')}</div>
+  <div class="bar"><button id="ch_undo" ${CH.hist?.length?'':'disabled'}>Отменить ход</button><button id="ch_new">Новая партия</button></div>
+  <div class="du-log">${CH.log.slice(-10).reverse().join('<br>')}</div></div></div>`;
+ $('duelBox').querySelectorAll('.cb').forEach(el=>el.addEventListener('click',()=>chClick(+el.dataset.i)));
+ $('ch_new').addEventListener('click',duSetup);$('ch_undo').addEventListener('click',()=>{const h=CH.hist;if(!h?.length)return;const st=h.pop();Object.assign(CH,st);chDraw()})}
+function chMove(m){const g=CH.g,x=g.b[m.f];CH.hist=CH.hist||[];CH.hist.push({g,last:CH.last,lost:CH.lost.map(a=>a.slice()),log:CH.log.slice(),sel:-1});
+ const n=chApply(g,m);if(n.cap)CH.lost[n.cap.s].push(n.cap.t);
+ CH.log.push(`${g.hist.length+CH.log.length+1}. ${CSIDE[x.s].name}: ${CHN[x.t]} ${sqn(m.f)}→${sqn(m.t)}${n.cap?' × '+CHN[n.cap.t]:''}${m.pr?' → Генерал':''}${m.cs?' (рокировка)':''}`);
+ CH.g=n;CH.last=m;CH.sel=-1;const lg=chLegal(n);
+ if(!lg.length){const mate=chAttacked(n,chKing(n,n.turn),1-n.turn);const w=1-n.turn;n.over=mate?`МАТ! Победа: <b>${esc(CH.names[w])}</b> (${CSIDE[w].name})`:'Пат. Ничья.';
+  try{const h=JSON.parse(localStorage.getItem('pvchess')||'[]');h.push(mate?{w:CH.names[w],l:CH.names[1-w]}:{a:CH.names[0],b:CH.names[1]});localStorage.setItem('pvchess',JSON.stringify(h.slice(-30)))}catch{}}
+ else if(n.b.filter(Boolean).length===2)n.over='Остались только Штабы. Ничья.';
+ chDraw();if(!n.over&&CH.ai&&n.turn===1){$('duelBox').querySelector('.du-big').innerHTML='Компьютер думает…';setTimeout(()=>{const m2=chAI(CH.g);if(m2){chMove(m2);CH.hist.pop()}},60)}}
+function chClick(i){const g=CH.g;if(g.over||(CH.ai&&g.turn===1))return;const x=g.b[i];
+ if(CH.sel>=0){const m=chLegal(g).find(m=>m.f===CH.sel&&m.t===i);if(m)return chMove(m)}
+ CH.sel=x&&x.s===g.turn?i:-1;chDraw()}
 duSetup();
 /* ---------- saving ---------- */
 let saveT=null;
