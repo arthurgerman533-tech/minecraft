@@ -930,20 +930,32 @@ function chApply(g,m){const b=g.b.slice(),x=b[m.f],cap=b[m.t]||(m.epc!=null?b[m.
  return {b,turn:1-g.turn,cast,ep:m.dbl?(m.f+m.t)/2:-1,hist:g.hist,over:null,cap}}
 const chKing=(g,s)=>g.b.findIndex(x=>x&&x.t==='k'&&x.s===s);
 function chLegal(g,s=g.turn){return chPseudo(g,s).filter(m=>{const n=chApply(g,m);return !chAttacked(n,chKing(n,s),1-s)})}
-function chEval(g){let v=0;g.b.forEach((x,i)=>{if(!x)return;const[r,c]=rc(i);let pv=CHV[x.t];if(x.t==='p')pv+=(x.s===0?6-r:r-1)*8;if(x.t==='n'||x.t==='b')pv+=(3.5-Math.abs(3.5-c))*6+(3.5-Math.abs(3.5-r))*6;v+=x.s===1?pv:-pv});return v}
+function chEval(g){const st=CH.prof?.st||{pos:1,att:1,king:1};let v=0;g.b.forEach((x,i)=>{if(!x)return;const[r,c]=rc(i);let pv=CHV[x.t];const adv=x.s===0?6-r:r-1;
+ if(x.t==='p')pv+=adv*8*st.att;if(x.t==='n'||x.t==='b'||x.t==='q')pv+=((3.5-Math.abs(3.5-c))*6+(3.5-Math.abs(3.5-r))*6)*st.pos*(x.t==='q'?.3:1);
+ if(x.t==='k'){const home=x.s===0?r===7:r===0;pv+=(home&&(c<=2||c>=6)?30:home?10:-20)*st.king}
+ if(x.t!=='k'&&x.t!=='p'&&(x.s===0?r<4:r>3))pv+=8*st.att;v+=x.s===1?pv:-pv});return v}
 function chSearch(g,d,al,be){const ms=chLegal(g);if(!ms.length)return chAttacked(g,chKing(g,g.turn),1-g.turn)?(g.turn===1?-1e6-d:1e6+d):0;if(d===0)return chEval(g);
  ms.sort((a,b)=>(g.b[b.t]?CHV[g.b[b.t].t]:0)-(g.b[a.t]?CHV[g.b[a.t].t]:0));
  if(g.turn===1){let v=-1e9;for(const m of ms){v=Math.max(v,chSearch(chApply(g,m),d-1,al,be));al=Math.max(al,v);if(al>=be)break}return v}
  let v=1e9;for(const m of ms){v=Math.min(v,chSearch(chApply(g,m),d-1,al,be));be=Math.min(be,v);if(al>=be)break}return v}
-function chAI(g){const ms=chLegal(g);let best=null,bv=-1e9;for(const m of ms.sort(()=>Math.random()-.5)){const v=chSearch(chApply(g,m),2,-1e9,1e9);if(v>bv){bv=v;best=m}}return best}
+function chProfile(nick){const p=P(nick),k=p?.skills||{},t=tierOf(p).id,lv={S:4,A:3,B:2,C:1,D:0,'?':1}[t]??1;
+ const sk=(n,d)=>typeof k[n]==='number'?k[n]:d,base=3+lv*1.5;
+ const macro=sk('macro',base),micro=sk('micro',base),iq=sk('iq',base),team=sk('team',base);
+ const depth=lv>=3||iq>=8?2:lv>=1?1:1;const blunder=Math.max(0,Math.min(.45,(10-iq)*.05+(4-lv)*.04));
+ const st={pos:.4+macro/10,att:.4+micro/10,king:.4+team/10};
+ const style=micro-macro>=1.5?'агрессивный, лезет в атаку':macro-micro>=1.5?'позиционный, строит центр':'ровный';
+ return {nick,t,depth,blunder,st,style,desc:`ранг ${t}, ${style}, ошибается ${blunder<.08?'редко':blunder<.2?'иногда':'часто'}`}}
+function chAI(g){const pr=CH.prof||{depth:2,blunder:0};const ms=chLegal(g);const sc=ms.sort(()=>Math.random()-.5).map(m=>[m,chSearch(chApply(g,m),pr.depth,-1e9,1e9)]).sort((a,b)=>b[1]-a[1]);
+ if(Math.random()<pr.blunder&&sc.length>1){const k=Math.min(sc.length-1,1+Math.floor(Math.random()*Math.min(4,sc.length-1)));return sc[k][0]}return sc[0][0]}
 function duSetup(){const opts=`<option value="">гость</option>`+S.players.map(p=>`<option value="${esc(p.nick)}">${esc(p.nick)}</option>`).join('');
  $('duelBox').innerHTML=`<div class="du-set">${[0,1].map(i=>`<div><div class="du-side"><span class="du-dot" style="background:${CSIDE[i].col};border:2px solid ${CSIDE[i].ring}"></span>${CSIDE[i].name}${i?'':' · ходит первой'}</div><label class="f" for="du_p${i}">Игрок</label><select id="du_p${i}">${opts}</select><input id="du_n${i}" placeholder="или впиши ник" style="width:100%;margin-top:6px"></div>`).join('')}
- <div><label class="f" for="du_mode">Режим</label><select id="du_mode"><option value="hot">Вдвоём на одном устройстве</option><option value="ai">Против компьютера (ты за Германию)</option></select><button class="pri" id="du_go" style="margin-top:10px">Начать партию</button></div></div>
+ <div><label class="f" for="du_mode">Режим</label><select id="du_mode"><option value="hot">Вдвоём на одном устройстве</option><option value="ai">Против ИИ, который играет как игрок из тир-листа</option></select><p class="note" id="du_aidesc" style="margin-top:8px"></p><button class="pri" id="du_go" style="margin-top:10px">Начать партию</button></div></div>
  <div class="du-score" id="du_hist"></div>`;
  if(S.players[0])$('du_p0').value=S.players[0].nick;if(S.players[2])$('du_p1').value=S.players[2].nick;
- $('du_mode').addEventListener('change',()=>{const ai=$('du_mode').value==='ai';$('du_p1').disabled=ai;$('du_n1').disabled=ai});
+ const aiDesc=()=>{const ai=$('du_mode').value==='ai';$('du_n1').disabled=ai;$('du_aidesc').textContent=ai?($('du_p1').value?'ИИ за СССР играет как '+$('du_p1').value+': '+chProfile($('du_p1').value).desc+'. Стиль и сила берутся из его навыков и ранга.':'Выбери справа игрока, под которого подстроится ИИ.'):''};
+ $('du_mode').addEventListener('change',aiDesc);$('du_p1').addEventListener('change',aiDesc);
  $('du_go').addEventListener('click',()=>{const ai=$('du_mode').value==='ai';const nm=i=>$('du_n'+i).value.trim()||$('du_p'+i).value||('Гость '+(i+1));
-  CH.names=[nm(0),ai?'Компьютер':nm(1)];CH.ai=ai;CH.g=chInit();CH.sel=-1;CH.last=null;CH.lost=[[],[]];CH.log=[];chDraw()});
+  CH.prof=ai?chProfile($('du_p1').value):null;CH.names=[nm(0),ai?'ИИ-'+($('du_p1').value||'компьютер'):nm(1)];CH.ai=ai;CH.g=chInit();CH.sel=-1;CH.last=null;CH.lost=[[],[]];CH.log=[];chDraw()});
  duHist()}
 function duHist(){let h=[];try{h=JSON.parse(localStorage.getItem('pvchess')||'[]')}catch{}const e=$('du_hist');if(e)e.innerHTML=h.length?'<b>Последние партии на этом устройстве:</b> '+h.slice(-6).reverse().map(x=>x.w?`${esc(x.w)} победил ${esc(x.l)}`:`ничья ${esc(x.a)} — ${esc(x.b)}`).join(' · '):''}
 const FILES='abcdefgh';const sqn=i=>FILES[i&7]+(8-(i>>3));
@@ -951,7 +963,7 @@ function chDraw(){const g=CH.g,legal=g.over?[]:chLegal(g),tg=CH.sel>=0?legal.fil
  let cells='';for(let i=0;i<64;i++){const[r,c]=rc(i),x=g.b[i],dark=(r+c)%2===1,isT=tg.includes(i),lm=CH.last&&(CH.last.f===i||CH.last.t===i),chk=inCheck&&x&&x.t==='k'&&x.s===g.turn;
   cells+=`<button class="cb${dark?' d':''}${CH.sel===i?' sel':''}${lm?' lm':''}${chk?' chk':''}" data-i="${i}" aria-label="${sqn(i)}${x?' '+CSIDE[x.s].name+' '+CHN[x.t]:''}">${x?`<span class="cpc" style="color:${CSIDE[x.s].col};-webkit-text-stroke:1.2px ${CSIDE[x.s].ring}">${CHG[x.t]}</span>`:''}${isT?`<i class="${x?'cap':'dot'}"></i>`:''}${c===0?`<em class="rk">${8-r}</em>`:''}${r===7?`<em class="fl">${FILES[c]}</em>`:''}</button>`}
  const lost=s=>CH.lost[s].map(t=>`<span style="color:${CSIDE[s].col};-webkit-text-stroke:1px ${CSIDE[s].ring}">${CHG[t]}</span>`).join('');
- let status=g.over?g.over:`Ходит ${CSIDE[g.turn].name}: <b>${esc(CH.names[g.turn])}</b>${inCheck?' · <span style="color:#e06060">ШАХ Штабу!</span>':''}`;
+ let status=(g.over?g.over:`Ходит ${CSIDE[g.turn].name}: <b>${esc(CH.names[g.turn])}</b>${inCheck?' · <span style="color:#e06060">ШАХ Штабу!</span>':''}`)+(CH.prof?`<br><span class="note" style="font-size:14px">ИИ играет как ${esc(CH.prof.nick||'компьютер')}: ${esc(CH.prof.desc)}</span>`:'');
  $('duelBox').innerHTML=`<div class="chw"><div class="chb">${cells}</div><div class="chs"><p class="du-big" style="font-size:20px">${status}</p>
   <p class="note">Потери ${CSIDE[0].name}: ${lost(0)||'нет'}</p><p class="note">Потери ${CSIDE[1].name}: ${lost(1)||'нет'}</p>
   <div class="chleg">${Object.keys(CHN).map(t=>`<span><b>${CHG[t]}</b> ${CHN[t]}</span>`).join('')}</div>
